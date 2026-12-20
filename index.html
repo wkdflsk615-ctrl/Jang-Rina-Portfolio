@@ -21,8 +21,8 @@ nav,.label,footer,.num{font:600 15px Raj,sans-serif;letter-spacing:.15em;text-tr
 .brand:before{content:"✦";color:var(--tone);margin-right:12px}
 nav a:hover,footer a:hover,.label,.num{color:var(--tone)}
 .hero{height:clamp(520px,74svh,920px);position:relative;isolation:isolate;overflow:hidden}
-.hero #scene,.hero #storm,.hero #chestCanvas,.hero:before,.hero:after,.tile img,.tile:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.hero #scene,.hero #storm,.hero #chestCanvas{z-index:-3;object-position:var(--focus) 27%}
+.hero #scene,.hero #storm,.hero #chestCanvas,.hero .sword-rain,.hero:before,.hero:after,.tile img,.tile:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero #scene,.hero #storm,.hero #chestCanvas,.hero .sword-rain{z-index:-3;object-position:var(--focus) 27%}
 .hero:before,.hero:after,.tile:after{content:"";pointer-events:none}
 .hero:before{z-index:-2;background:linear-gradient(var(--dir,90deg),var(--base),transparent 72%);opacity:.9}
 .hero:after{z-index:-1;background:linear-gradient(to bottom,#03070bd9,transparent 25%,transparent 60%,var(--base) 99%)}
@@ -83,7 +83,7 @@ header .brand{font:600 clamp(20px,1.95vw,36px) Cinzel;letter-spacing:-.03em}
 header nav{margin-top:5vh;display:grid;gap:0;width:clamp(130px,12vw,220px)}
 header nav a{font:700 18px Raj;letter-spacing:.09em;padding:6px 0;border-bottom:1px solid #ffffff42}
 .hero{height:100svh;min-height:660px;background:radial-gradient(ellipse at 50% 40%,var(--glow),var(--base) 82%)}
-.hero #scene,.hero #storm,.hero #chestCanvas{transform:translateX(var(--shift));object-position:var(--focus) 30%;mask-image:linear-gradient(90deg,transparent,#000 19%,#000 82%,transparent)}
+.hero #scene,.hero #storm,.hero #chestCanvas,.hero .sword-rain{transform:translateX(var(--shift));object-position:var(--focus) 30%;mask-image:linear-gradient(90deg,transparent,#000 19%,#000 82%,transparent)}
 .hero:before{opacity:1;background:linear-gradient(90deg,var(--base) 0%,transparent 42% 59%,var(--base) 100%)}
 .hero:after{background:linear-gradient(0deg,var(--base),transparent 26% 86%,#0003)}
 .hero .copy{position:absolute;left:10vw;top:57%;width:29vw;text-align:left;margin:0}
@@ -111,7 +111,7 @@ header.wrap{top:18px;right:5vw;left:5vw;display:flex}
 header nav{display:flex;margin:0;width:auto;gap:14px}
 header nav a{font-size:13px;border:0}
 .hero{min-height:740px;height:100svh}
-.hero #scene,.hero #storm,.hero #chestCanvas{height:65%;transform:none;mask-image:linear-gradient(#000 58%,transparent)}
+.hero #scene,.hero #storm,.hero #chestCanvas,.hero .sword-rain{height:65%;transform:none;mask-image:linear-gradient(#000 58%,transparent)}
 .hero:before{background:linear-gradient(#0007,transparent 20%)}
 .hero .copy{top:auto;bottom:30%;left:6%;width:90%;transform:none}
 .hero h1,body[data-id="2"] .hero h1,body[data-id="3"] .hero h1{font-size:clamp(32px,9vw,56px);margin:6px 0}
@@ -133,7 +133,7 @@ body[data-id="2"]{--shift:-20vw}
    #000 60%,rgba(0,0,0,.97) 63%,rgba(0,0,0,.86) 66%,
    rgba(0,0,0,.65) 69%,rgba(0,0,0,.36) 72%,
    rgba(0,0,0,.11) 75%,rgba(0,0,0,.014) 77%,transparent 78%)}
- .art-window #scene,.art-window #storm,.art-window #chestCanvas{mask-image:linear-gradient(to right,transparent,black 19%)} 
+ .art-window #scene,.art-window #storm,.art-window #chestCanvas,.art-window .sword-rain{mask-image:linear-gradient(to right,transparent,black 19%)}
 }
 @media(max-width:760px){
  
@@ -346,7 +346,7 @@ show(Number(location.hash.match(/^#project-([1-4])$/)?.[1]||1)-1);
  const hair=new Image();
  hair.src='assets/sword-hair-layer.png';
  const hairPatch=document.createElement('canvas'),sourcePatch=document.createElement('canvas');
- hairPatch.width=sourcePatch.width=310;hairPatch.height=sourcePatch.height=220;
+ hairPatch.width=sourcePatch.width=460;hairPatch.height=sourcePatch.height=220;
  const patchCtx=hairPatch.getContext('2d'),sourceCtx=sourcePatch.getContext('2d');
  // Measure distance from the existing attachment line. The matte is unchanged.
  const roots=[[1196,145],[1208,148],[1225,155],[1237,166],[1247,181],
@@ -361,46 +361,158 @@ show(Number(location.hash.match(/^#project-([1-4])$/)?.[1]||1)-1);
   return best;
  }
  const smooth=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
- const cols=15,rows=11,points=[];
- for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){
-  const x=i*310/cols,y=j*220/rows;
-  points.push({x,y,weight:smooth(0,85,rootDistance(x+1160,y+62)),X:x,Y:y});
+ // Keep the sky fixed. Store the moving strands as premultiplied colour
+ // so their subpixel edges never pull blue pixels along with them.
+ const pixels=patchCtx.createImageData(460,220);
+ const samples=[];
+ let base,sky;
+ function prepareHair(){
+  sourceCtx.clearRect(0,0,460,220);
+  sourceCtx.drawImage(hair,150,0);
+  const mask=sourceCtx.getImageData(0,0,460,220).data;
+  sourceCtx.drawImage(scene,1010,62,460,220,0,0,460,220);
+  const src=sourceCtx.getImageData(0,0,460,220).data;
+  base=new Float32Array(src.length);
+  sky=new Float32Array(src);
+  const coverage=new Float32Array(460*220);
+  // The authored matte locates the locks. Resolve sky gaps and fine
+  // flyaways by their local blue-green colour, including outside the matte.
+  for(let y=0;y<220;y++)for(let x=0;x<460;x++){
+   const n=y*460+x,i=n*4;
+   const blue=src[i+1]-src[i];
+   const strand=1-smooth(3,24,blue);
+   const matte=mask[i+3]/255;
+   coverage[n]=Math.max(strand,matte*(1-smooth(9,26,blue)));
+  }
+  // Estimate the hidden sky from nearby exposed pixels in eight directions.
+  const directions=[1,-1,460,-460,459,-459,461,-461];
+  for(let y=1;y<219;y++)for(let x=1;x<459;x++){
+   const n=y*460+x,i=n*4,a=coverage[n];
+   if(!a)continue;
+   let r=0,g=0,b=0,total=0;
+   for(const step of directions){
+    for(let d=1;d<=26;d++){
+     const j=n+d*step;
+     if(j<0||j>=coverage.length||Math.abs(j%460-x)>d)break;
+     if(coverage[j]>.02)continue;
+     const weight=1/(d*d);
+     r+=src[4*j]*weight;g+=src[4*j+1]*weight;b+=src[4*j+2]*weight;
+     total+=weight;break;
+    }
+   }
+   if(total){
+    sky[i]=r/total;sky[i+1]=g/total;sky[i+2]=b/total;
+   }
+   base[i+3]=a;
+   for(let c=0;c<3;c++)base[i+c]=src[i+c]-(1-a)*sky[i+c];
+  }
+  // Fill newly exposed sky from an unobstructed strip beyond the ponytail.
+  sourceCtx.drawImage(scene,1435,62,35,220,0,0,135,220);
+  const clearSky=sourceCtx.getImageData(0,0,135,220).data;
+  for(let y=0;y<220;y++)for(let x=290;x<425;x++){
+   const mix=smooth(290,327,x)*(1-smooth(390,425,x))*smooth(7,25,y)*(1-smooth(150,182,y));
+   if(!mix)continue;
+   const i=(y*460+x)*4;
+   const j=(y*135+x-290)*4;
+   for(let c=0;c<3;c++)sky[i+c]+=mix*(clearSky[j+c]-sky[i+c]);
+  }
+  // Limit replacement of the original video to the swept area of the hair.
+  sourceCtx.clearRect(0,0,460,220);
+  sourceCtx.filter='blur(8px)';
+  sourceCtx.drawImage(hair,150,0);
+  // The long lower curl extends beyond the original cutout.
+  sourceCtx.beginPath();
+  sourceCtx.moveTo(296,224);
+  sourceCtx.bezierCurveTo(342,184,396,159,447,205);
+  sourceCtx.lineWidth=24;
+  sourceCtx.stroke();
+  // Left wisps above the crown, in the same coordinates as the sky matte.
+  sourceCtx.beginPath();
+  sourceCtx.moveTo(171,89);
+  sourceCtx.bezierCurveTo(125,80,76,115,68,161);
+  sourceCtx.moveTo(111,108);
+  sourceCtx.bezierCurveTo(66,116,44,127,49,158);
+  sourceCtx.moveTo(81,88);
+  sourceCtx.bezierCurveTo(118,110,127,60,167,73);
+  sourceCtx.lineWidth=13;
+  sourceCtx.stroke();
+  sourceCtx.filter='none';
+  const envelope=sourceCtx.getImageData(0,0,460,220).data;
+  for(let y=1;y<219;y++)for(let x=1;x<459;x++){
+   const i=(y*460+x)*4;
+   const distance=rootDistance(x+1010,y+62);
+   const edge=smooth(0,13,Math.min(x,y,459-x,219-y));
+   if(x<194){
+    // Trace the lit crown below the loose lock. Only pin its attachment.
+    const scalp=103+.0092*Math.max(0,164-x)**2;
+    const free=(1-smooth(scalp-6,scalp,y))*smooth(37,60,y)*(1-smooth(158,178,y));
+    const attachment=1-smooth(157,194,x);
+    const opacity=free*attachment*smooth(0,6,envelope[i+3]);
+    if(opacity){
+     const tip=1-smooth(52,181,x);
+     const arch=86+.006*(x-158)**2;
+     const strand=Math.max(-1,Math.min(1,(y-arch)/21));
+     pixels.data[i+3]=255*opacity;
+     samples.push({i,x,y,flex:(.61+.39*tip)*free*attachment,
+      delay:tip*1.25+.32*strand,wisp:true});
+    }
+    continue;
+   }
+   // Cover both the original video silhouette and the narrower moving locks.
+   const outer=smooth(280,316,x)*(1-smooth(420,449,x))*smooth(14,37,y)*(1-smooth(181,210,y));
+   const alpha=edge*Math.max(outer,smooth(0,10,envelope[i+3]))*smooth(3,16,distance);
+   if(!alpha)continue;
+   pixels.data[i+3]=255*alpha;
+   // Follow the arch of the upper locks, then the downward sweep at the tips.
+   const length=Math.hypot(x-204,y-85);
+   const flex=edge*smooth(16,80,distance)*smooth(18,118,length);
+   const band=y-.0038*(x-268)**2;
+   // Compress the free end horizontally without shifting the attachment.
+   const tuck=32*smooth(238,344,x)*(1-smooth(382,450,x))
+    *smooth(8,42,y)*(1-smooth(139,186,y))*smooth(15,65,distance);
+   samples.push({i,x,y,flex,tuck,delay:length*.014,
+    upper:1-smooth(27,57,band),lower:smooth(78,134,band)});
+  }
  }
- function triangle(p,q,r){
-  const den=p.x*(q.y-r.y)+q.x*(r.y-p.y)+r.x*(p.y-q.y);
-  const coeff=k=>[
-   (p[k]*(q.y-r.y)+q[k]*(r.y-p.y)+r[k]*(p.y-q.y))/den,
-   (p[k]*(r.x-q.x)+q[k]*(p.x-r.x)+r[k]*(q.x-p.x))/den,
-   (p[k]*(q.x*r.y-r.x*q.y)+q[k]*(r.x*p.y-p.x*r.y)+r[k]*(p.x*q.y-q.x*p.y))/den
-  ];
-  const [a,c,e]=coeff('X'),[b,d,f]=coeff('Y');
-  const cx=(p.X+q.X+r.X)/3,cy=(p.Y+q.Y+r.Y)/3;
-  patchCtx.save();patchCtx.beginPath();
-  for(const [i,v] of [p,q,r].entries()){
-   const x=cx+(v.X-cx)*1.055,y=cy+(v.Y-cy)*1.055;
-   if(i)patchCtx.lineTo(x,y);else patchCtx.moveTo(x,y);
+ function drawBackHair(w,h,now){
+  if(!hair.naturalWidth||!scene.naturalWidth)return;
+  if(!base)prepareHair();
+  const t=(now-start)*.001,out=pixels.data;
+  for(const {i,x,y,flex,tuck,delay,upper,lower,wisp} of samples){
+   let sx,sy;
+   if(wisp){
+    const breeze=Math.sin(t*1.67-delay)+.23*Math.sin(t*2.93-delay*1.6+y*.058);
+    sx=x-flex*(5.4*breeze+.8*Math.sin(t*2.3-delay));
+    sy=y-flex*(4.8*breeze+1.2*Math.sin(t*1.67-delay+.9));
+   }else{
+    // Wind reaches the lifted locks first. The heavier lower curl follows.
+    const cycle=t*Math.PI/3;
+    const phase=2*cycle-.68*delay+.32*upper-.46*lower;
+    const gust=Math.sin(phase)+.24*Math.sin(cycle-delay)+.12*Math.sin(2*phase+.6);
+    const follow=Math.sin(phase-.78)+.18*Math.sin(3*cycle-delay);
+    // Swing about the tie, easing out near the top and bottom of the patch.
+    const angle=.174*flex*gust;
+    const cos=Math.cos(angle),sin=Math.sin(angle);
+    const dx=x-204,dy=y-85;
+    const bend=flex*(7.2+7.2*lower)*follow;
+    sx=x+tuck+(cos-1)*dx+sin*dy-bend;
+    const lift=(cos-1)*dy-sin*dx+flex*4*follow;
+    sy=y+lift*smooth(0,60,lift<0?y:219-y);
+   }
+   sx=Math.max(0,Math.min(458.99,sx));
+   const u=Math.floor(sx),v=Math.floor(sy),fx=sx-u,fy=sy-v;
+   // Bilinear sampling keeps fine strands continuous between frames.
+   let background=0;
+   for(let c=3;c>=0;c--){
+    const k=(v*460+u)*4+c;
+    const value=(1-fy)*((1-fx)*base[k]+fx*base[k+4])
+            +fy*((1-fx)*base[k+1840]+fx*base[k+1844]);
+    if(c===3)background=1-value;
+    else out[i+c]=value+background*sky[i+c];
+   }
   }
-  patchCtx.closePath();patchCtx.clip();patchCtx.transform(a,b,c,d,e,f);
-  patchCtx.drawImage(sourcePatch,0,0);patchCtx.restore();
- }
- function drawBackHair(src,sw,sh,w,h,now){
-  if(!hair.complete||!hair.naturalWidth)return;
-  sourceCtx.clearRect(0,0,310,220);
-  sourceCtx.drawImage(src,1160*sw/1672,62*sh/941,310*sw/1672,220*sh/941,0,0,310,220);
-  patchCtx.clearRect(0,0,310,220);
-  const t=(now-start)*Math.PI*2/4800;
-  for(const p of points){
-   const phase=t+p.x*.012+p.y*.013;
-   p.X=p.x+p.weight*(.24*Math.sin(phase)+.075*Math.sin(t*.63-p.y*.04));
-   p.Y=p.y+.315*p.weight*Math.sin(phase*.87);
-  }
-  for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
-   const k=j*(cols+1)+i,p=points[k],q=points[k+1],r=points[k+cols+1],s=points[k+cols+2];
-   triangle(p,q,r);triangle(q,s,r);
-  }
-  patchCtx.save();patchCtx.globalCompositeOperation='destination-in';
-  patchCtx.drawImage(hair,0,0);patchCtx.restore();
-  ctx.drawImage(hairPatch,1160*w/1672,62*h/941,310*w/1672,220*h/941);
+  patchCtx.putImageData(pixels,0,0);
+  ctx.drawImage(hairPatch,1010*w/1672,62*h/941,460*w/1672,220*h/941);
  }
  const motion=matchMedia('(prefers-reduced-motion: reduce)');
  let frame=0,last=0,start=performance.now();
@@ -435,7 +547,7 @@ show(Number(location.hash.match(/^#project-([1-4])$/)?.[1]||1)-1);
        x,da,x2-x,db-da+.35);
     }
    }
-   drawBackHair(src,sw,sh,w,h,now);
+   drawBackHair(w,h,now);
    canvas.classList.add('ready');
   }catch(e){canvas.classList.remove('ready')}
  }
@@ -474,201 +586,106 @@ show(Number(location.hash.match(/^#project-([1-4])$/)?.[1]||1)-1);
 })();
 </script>
 <style id="swordRainStyle">
-.sword-rain{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;display:none}
+.sword-rain{pointer-events:none;display:none}
 body[data-id="0"] .sword-rain{display:block}
-body[data-id="0"] .hero .copy,body[data-id="0"] .hero .action,body[data-id="0"] .hero .preview{z-index:1}
 @media(prefers-reduced-motion:reduce){.sword-rain{display:none!important}}
 </style>
 <script id="swordRain">
 (function(){
- const hero=document.querySelector('.hero'),scene=document.getElementById('scene');
+ const hero=document.querySelector('.hero'),movie=document.getElementById('storm');
  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
- canvas.className='sword-rain';canvas.setAttribute('aria-hidden','true');hero.append(canvas);
+ canvas.width=1672;canvas.height=941;
+ canvas.className='sword-rain';canvas.setAttribute('aria-hidden','true');
+ movie.parentElement.append(canvas);
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
- let w=0,h=0,dpr=1,visible=true,frame=0,last=0;
- let layers=[];
- const random=(a,b)=>a+Math.random()*(b-a);
- function resize(){
-  w=hero.clientWidth;h=hero.clientHeight;dpr=Math.min(devicePixelRatio||1,1.5);
-  canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
-  ctx.setTransform(dpr,0,0,dpr,0,0);
-  const density=Math.min(1.7,Math.max(.45,w*h/1000000));
-  layers=[{n:130,s:.24,len:10,alpha:.13,width:.65},{n:65,s:.55,len:26,alpha:.22,width:.9},{n:22,s:1.05,len:49,alpha:.28,width:1.25}].map(l=>({
-   ...l,items:Array.from({length:Math.round(l.n*density)},()=>({x:Math.random()*w,y:Math.random()*h,k:random(.7,1.3)}))
-  }));
- }
- function characterClip(){
-  if(!scene.naturalWidth)return;
-  const r=scene.getBoundingClientRect(),hr=hero.getBoundingClientRect();
-  const scale=Math.max(r.width/scene.naturalWidth,r.height/scene.naturalHeight);
-  const pos=getComputedStyle(scene).objectPosition.split(' ').map(parseFloat);
-  const ox=r.left-hr.left+(r.width-scene.naturalWidth*scale)*(pos[0]||0)/100;
-  const oy=r.top-hr.top+(r.height-scene.naturalHeight*scale)*(pos[1]||0)/100;
-  const outline=[[1180,80],[1300,70],[1390,120],[1420,210],[1450,260],[1560,265],[1600,360],[1590,470],[1570,560],[1610,730],[1660,850],[1550,915],[1250,920],[1030,790],[930,620],[940,460],[920,310],[980,210],[1040,285],[1080,235],[1120,155]];
-  ctx.beginPath();ctx.rect(0,0,w,h);
-  outline.forEach(([x,y],i)=>{const px=ox+x*scale,py=oy+y*scale;i?ctx.lineTo(px,py):ctx.moveTo(px,py)});
-  ctx.closePath();ctx.clip('evenodd');
- }
- const photoDrops=Array.from({length:4},(_,i)=>{
-  const photo=new Image(),mask=new Image();
-  photo.src='assets/rain-photo-'+i+'.png';mask.src='assets/rain-mask-'+i+'.png';
-  return {photo,mask};
- });
- const lensBuffer=document.createElement('canvas');lensBuffer.width=96;lensBuffer.height=128;
- const lensCtx=lensBuffer.getContext('2d');
- let drops=[];
- function lensImpact(x,y,speed){
-  if(drops.length>38)return;
-  const r=random(5.5,10.5);
-  drops.push({x,y,startX:x,startY:y,r,age:0,life:random(.9,1.4),
-   vx:-speed*random(.025,.055),vy:speed*random(.12,.20),travel:random(85,170)*h/850,
-   kind:Math.floor(random(0,4))});
-  for(let i=0;i<2;i++)drops.push({x,y,startX:x,startY:y,r:random(1.25,2.5),age:0,life:random(.16,.3),
-   vx:speed*random(-.13,.13),vy:speed*random(-.12,.07),travel:Infinity,
-   kind:Math.floor(random(0,4)),micro:true});
- }
+ const rand=Math.random;
+ const scenery=new Path2D('M0 0H1672V941H0Z M925 350L925 276Q929 220 987 183L970 253L1072 276Q1082 160 1188 135Q1290 32 1370 142L1386 243L1310 302L1393 318L1495 390Q1560 367 1520 244Q1620 312 1510 525L1672 536V941H620L715 687L892 663L1012 556L1107 546L1093 495Z M190 272L1328 698L1310 742Z');
+ const rings=[];
+ const layers=[[1100,235,6,.68,.18,385],[530,540,14,.95,.25,535],[215,960,24,1.25,.29,740],[58,1700,43,1.85,.24,1030]].map(([count,s,l,w,a,end],i)=>({
+ end,drops:Array.from({length:count},()=>({x:rand()*1672,y:rand()*end,s:s*(.78+rand()*.45),l:l*(.65+rand()*.72),w,a:a*(.5+rand()*.6),k:.42+rand()*.1,limit:end+rand()*(i===0?75:172)}))}));
+ let last=0,id=0,visible=true,time=0;
+ const beads=[];let next=.03;
  function lens(dt){
-  drops=drops.filter(d=>d.age<d.life&&d.travel>0&&d.y<h+35);
-  if(!drops.length)return;
-  let geometry=null;
-  if(scene.naturalWidth){
-   const box=scene.getBoundingClientRect(),hr=hero.getBoundingClientRect();
-   const scale=Math.max(box.width/scene.naturalWidth,box.height/scene.naturalHeight);
-   const pos=getComputedStyle(scene).objectPosition.split(' ').map(parseFloat);
-   geometry={scale,ox:box.left-hr.left+(box.width-scene.naturalWidth*scale)*(pos[0]||0)/100,
-    oy:box.top-hr.top+(box.height-scene.naturalHeight*scale)*(pos[1]||0)/100};
-  }
-  for(const d of drops){
-   d.age+=dt;
-   const moveTime=Math.max(0,d.age-.12);
-   if(d.micro){d.x+=d.vx*dt;d.y+=d.vy*dt;d.vy+=h*dt}
-   else if(moveTime>0){
-    const step=Math.min(d.vy*dt,d.travel);
-    d.x+=d.vx*dt;d.y+=step;d.travel-=step;d.vy+=h*.45*dt;
-   }
-   if(d.travel<=0)continue;
-   const sprite=photoDrops[d.kind],r=d.r*(.65+.35*Math.min(1,d.age*18));
-   if(!sprite.photo.complete||!sprite.photo.naturalWidth||!sprite.mask.complete||!sprite.mask.naturalWidth)continue;
-   const fade=Math.max(0,Math.min(1,d.age*(d.micro?35:18),(d.life-d.age)*7,d.micro?1:d.travel/22));
-   ctx.save();ctx.globalAlpha=fade;
-   if(!d.micro&&geometry&&d.y-d.startY>5){
-    const len=Math.min((d.y-d.startY)*.5,Math.max(8,r*1.5)),tailX=d.x+(d.startX-d.x)*len/(d.y-d.startY),tailY=d.y-len;
-    ctx.save();ctx.beginPath();ctx.moveTo(tailX,tailY-r*.7);
-    ctx.quadraticCurveTo(d.x-r*.42,d.y-len*.4,d.x-r*.54,d.y);
-    ctx.lineTo(d.x+r*.54,d.y);
-    ctx.quadraticCurveTo(d.x+r*.25,d.y-len*.45,tailX+r*.28,tailY-r*.7);ctx.closePath();ctx.clip();
-    const {scale,ox,oy}=geometry;
-    if(scale>0){
-     const sx=(Math.min(tailX,d.x)-r-ox)/scale,sy=(tailY-r-oy)/scale;
-     const sw=(Math.abs(d.x-tailX)+r*2)/scale,sh=(len+r*3)/scale;
-     if(sx>=0&&sy>=0&&sx+sw<scene.naturalWidth&&sy+sh<scene.naturalHeight){
-      ctx.globalAlpha=fade*.42;ctx.drawImage(scene,sx,sy,sw,sh,Math.min(tailX,d.x)-r,tailY-r,sw*scale,sh*scale);
+   if(movie.readyState<2)return;
+   if(time>next){
+     next=time+.06+rand()*.13;
+     let x=155+rand()*1360,y=132+rand()*476;
+     if(x>1080&&x<1320&&y<500)x-=235;
+     for(let i=0;i<3;i++){
+       beads.push({
+         x:x+(i?rand()*64-32:0),y:y+(i?rand()*52-26:0),
+         age:i?-(i-1+rand())*.12:0,
+         hold:.2+rand()*.7,
+         r:i?1+rand()*1.4:4+rand()*4,
+         life:i?.45+rand()*.65:1.4+rand()*1.4
+       });
      }
-    }
-    ctx.restore();
    }
-   lensCtx.clearRect(0,0,96,128);
-   if(geometry){
-    const {scale,ox,oy}=geometry;
-    const sx=(d.x-ox)/scale,sy=(d.y-oy)/scale,sw=r*2.2/scale/1.6,sh=r*2.8/scale/1.6;
-    if(sx-sw/2>=0&&sy-sh/2>=0&&sx+sw/2<scene.naturalWidth&&sy+sh/2<scene.naturalHeight){
-     lensCtx.save();lensCtx.translate(96,128);lensCtx.scale(-1,-1);
-     lensCtx.drawImage(scene,sx-sw/2,sy-sh/2,sw,sh,0,0,96,128);lensCtx.restore();
-    }
+   for(let i=beads.length-1;i>=0;i--){
+     const d=beads[i],t=d.age+=dt;
+     if(t<0)continue;
+     if(t>d.life){beads.splice(i,1);continue}
+     const slide=Math.max(0,t-d.hold)**2*d.r*2.5;
+     const x=d.x-slide*.045,y=d.y+slide,r=d.r*(1+.14*Math.exp(-t*22));
+     ctx.save();ctx.translate(x,y);ctx.scale(r,r*(1.07+Math.min(.42,slide*.006)));
+     ctx.globalAlpha=.8*Math.min(1,(d.life-t)*1.45);
+     ctx.beginPath();ctx.moveTo(0,-1);ctx.bezierCurveTo(.94,-1,1.42,.72,.21,.98);ctx.bezierCurveTo(-1.4,1.21,-.93,-.97,0,-1);ctx.clip();
+     ctx.save();ctx.scale(-1,-1);ctx.drawImage(movie,x-r*3,y-r*3,6*r,6*r,-1,-1,2,2);ctx.restore();
+     let shade=ctx.createRadialGradient(0,.18,.13,0,0,1);
+     shade.addColorStop(0,'#accffe18');shade.addColorStop(.73,'#07142f55');shade.addColorStop(1,'#020919bd');
+     ctx.fillStyle=shade;ctx.fillRect(-1,-1,2,2);
+     ctx.strokeStyle='#e7f7ffdb';ctx.lineWidth=.11;ctx.lineCap='round';
+     ctx.beginPath();ctx.arc(0,-.08,.66,3.85,4.37);ctx.stroke();
+     ctx.strokeStyle='#aadfffad';ctx.beginPath();ctx.arc(0,.13,.72,.84,1.85);ctx.stroke();
+     ctx.restore();
    }
-   lensCtx.globalCompositeOperation='destination-in';lensCtx.drawImage(sprite.mask,0,0,96,128);
-   lensCtx.globalCompositeOperation='source-over';lensCtx.drawImage(sprite.photo,0,0,96,128);
-   ctx.drawImage(lensBuffer,d.x-r*1.1,d.y-r*1.4,r*2.2,r*2.8);ctx.restore();
-  }
- }
- const rainMask=document.createElement('canvas'),maskCtx=rainMask.getContext('2d');
- function buildRainMask(){
-  if(!w||!h)return;
-  rainMask.width=Math.round(w);rainMask.height=Math.round(h);
-  const mobile=w<=760,hr=hero.getBoundingClientRect();
-  const preview=hero.querySelector('.preview'),action=hero.querySelector('.action');
-  const pr=preview.getBoundingClientRect();
-  if(mobile){
-   const g=maskCtx.createLinearGradient(0,0,0,h);
-   g.addColorStop(0,'#000');g.addColorStop(.377,'#000');g.addColorStop(.50,'rgba(0,0,0,.48)');g.addColorStop(.65,'transparent');
-   maskCtx.fillStyle=g;maskCtx.fillRect(0,0,w,h);
-   maskCtx.globalCompositeOperation='destination-in';
-   const x=maskCtx.createLinearGradient(0,0,w,0);
-   x.addColorStop(0,'transparent');x.addColorStop(.12,'#000');x.addColorStop(.88,'#000');x.addColorStop(1,'transparent');
-   maskCtx.fillStyle=x;maskCtx.fillRect(0,0,w,h);
-  }else{
-   // Keep full rain to the dotted guide, then fade to the solid guide.
-   const fadeStart=.688,fadeEnd=.725;
-   const g=maskCtx.createLinearGradient(0,0,w,0);
-   g.addColorStop(0,'transparent');g.addColorStop(.18,'#000');
-   g.addColorStop(fadeStart,'#000');
-   g.addColorStop(fadeStart+(fadeEnd-fadeStart)*.35,'rgba(0,0,0,.75)');
-   g.addColorStop(fadeStart+(fadeEnd-fadeStart)*.7,'rgba(0,0,0,.25)');
-   g.addColorStop(fadeEnd,'transparent');
-   maskCtx.fillStyle=g;maskCtx.fillRect(0,0,w,h);  }
-  if(mobile){
-  maskCtx.globalCompositeOperation='destination-out';
-  maskCtx.filter='blur(16px)';
-  maskCtx.fillStyle='#000';
-  for(const el of [preview,action]){
-   const r=el.getBoundingClientRect(),pad=20;
-   maskCtx.fillRect(r.left-hr.left-pad,r.top-hr.top-pad,r.width+pad*2,r.height+pad*2);
-  }
-  maskCtx.filter='none';maskCtx.globalCompositeOperation='source-over';
-  }
- }
- function rainLayer(layer,dt){
-  ctx.lineCap='round';ctx.lineWidth=layer.width;
-  for(const p of layer.items){
-   const speed=layer.s*h*p.k;
-   const drift=(-.19+(p.x-w*.5)/(h*.9+p.y)*.22);
-   if(layer===layers[2]&&p.hitAt===undefined)p.hitAt=p.y+random(.04,.42)*h;
-   p.x+=drift*speed*dt;p.y+=speed*dt;
-   if(layer===layers[2]&&p.hitAt!==null&&p.y>=p.hitAt){
-    p.hitAt=null;
-    if(p.y<h&&p.x>0&&p.x<w&&Math.random()<.15){
-     lensImpact(p.x,p.y,speed);p.y=-random(15,100);p.x=random(-40,w+40);
-     p.hitAt=random(.05,.95)*h;continue;
-    }
-   }
-   if(p.y>h+70){p.y=-random(15,100);p.x=random(-40,w+40);p.hitAt=random(.05,.95)*h}
-   if(p.x< -80)p.x=w+40;
-   if(p.x>w+80)p.x=-40;
-   const length=layer.len*p.k*(h/850);
-   const ex=p.x-drift*length,ey=p.y-length;
-   const gradient=ctx.createLinearGradient(ex,ey,p.x,p.y);
-   gradient.addColorStop(0,'rgba(174,209,241,0)');
-   gradient.addColorStop(.72,'rgba(174,209,241,'+(layer.alpha*.72)+')');
-   gradient.addColorStop(1,'rgba(208,229,250,'+layer.alpha+')');
-   ctx.strokeStyle=gradient;ctx.beginPath();ctx.moveTo(ex,ey);ctx.lineTo(p.x,p.y);ctx.stroke();
-  }
  }
  function draw(now){
-  frame=0;
-  if(!visible||document.hidden||reduced.matches||document.body.dataset.id!=='0'||document.querySelector('dialog[open]')){last=0;return}
-  const dt=last?Math.min(.04,(now-last)/1000):0;last=now;
-  ctx.clearRect(0,0,w,h);
-  ctx.save();characterClip();rainLayer(layers[0],dt);ctx.restore();
-  rainLayer(layers[1],dt);rainLayer(layers[2],dt);lens(dt);
-  ctx.save();ctx.globalCompositeOperation='destination-in';ctx.drawImage(rainMask,0,0,w,h);ctx.restore();
-  frame=requestAnimationFrame(draw);
+   const dt=Math.min(.05,(now-last)/1000);last=now; time+=dt;
+   ctx.clearRect(0,0,1672,941);
+   for(let i=0;i<layers.length;i++){
+     ctx.save();
+     if(i<3)ctx.clip(scenery,'evenodd');
+     const gust=.042*Math.sin(time*1.8-i*.4);
+     ctx.strokeStyle=i===0?'#aed6ff':'#d1ebff';
+     ctx.lineCap='round';
+     for(const d of layers[i].drops){
+       const k=d.k+gust+(835-d.x)*.00016+.03*Math.sin(time+d.y*.004);
+       d.y+=d.s*dt;d.x-=k*d.s*dt;
+       if(d.y>d.limit){
+         if(i<3&&rand()<.055)rings.push({x:d.x,y:d.y,t:0,size:3+i*3});
+         d.y-=d.limit;d.x=rand()*1672;
+       }
+       if(d.x<0)d.x+=1672;
+       ctx.globalAlpha=d.a*(.8+.2*Math.sin(d.x*.017+time));
+       ctx.lineWidth=d.w;
+       ctx.beginPath();ctx.moveTo(d.x,d.y);ctx.lineTo(d.x+k*d.l,d.y-d.l);ctx.stroke();
+     }
+     if(i===2)for(let j=rings.length-1;j>=0;j--){
+       const r=rings[j];r.t+=dt*3.6;
+       if(r.t>=1){rings.splice(j,1);continue}
+       ctx.globalAlpha=.42*(1-r.t);ctx.lineWidth=1;
+       ctx.beginPath();ctx.ellipse(r.x,r.y,r.size*r.t*1.5,r.size*r.t*.27,0,0,2*Math.PI);ctx.stroke();
+     }
+     ctx.restore();
+   }
+   lens(dt);id=requestAnimationFrame(draw);
  }
+ const dialog=document.querySelector('dialog');
  function sync(){
-  if(frame)cancelAnimationFrame(frame);frame=0;last=0;
-  buildRainMask();
-  ctx.clearRect(0,0,w,h);
-  if(visible&&!document.hidden&&!reduced.matches&&document.body.dataset.id==='0'&&!document.querySelector('dialog[open]'))frame=requestAnimationFrame(draw);
+   if(visible&&!document.hidden&&!reduced.matches&&document.body.dataset.id==='0'&&!dialog.open){
+     if(!id){last=performance.now();id=requestAnimationFrame(draw)}
+   }else{
+     cancelAnimationFrame(id);id=0;
+     ctx.clearRect(0,0,canvas.width,canvas.height);
+   }
  }
- const rainLayoutObserver=new ResizeObserver(()=>{resize();sync()});
- rainLayoutObserver.observe(hero);
- rainLayoutObserver.observe(hero.querySelector('.preview'));
- rainLayoutObserver.observe(hero.querySelector('.action'));
  new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;sync()}).observe(hero);
  new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['data-id']});
- const dialog=document.querySelector('dialog');
  new MutationObserver(sync).observe(dialog,{attributes:true,attributeFilter:['open']});
- document.addEventListener('visibilitychange',sync);reduced.addEventListener('change',sync);
- resize();sync();
+ document.addEventListener('visibilitychange',sync);
+ reduced.addEventListener('change',sync);
+ sync();
 })();
 </script>
 </body></html>
