@@ -201,16 +201,6 @@ body[data-id="3"] .hero .preview{filter:brightness(.88) saturate(.88)}
  .hero .preview{left:50%;right:auto;transform:translateX(-50%)}
 }
 </style>
-<style id="previewGuideStyle">
-.preview-guide{
- position:absolute;pointer-events:none;z-index:5;
- border:2px solid #ffe65a;box-shadow:0 0 0 1px #202020;
-}
-.preview-guide::after{
- content:"";position:absolute;top:0;bottom:0;left:50%;
- border-left:2px dashed #ffe65a;filter:drop-shadow(1px 0 1px #222);
-}
-</style>
 <style id="verticalAlignment">
 .hero .preview{top:auto;bottom:calc(50% + 9px)}
 .hero .action{top:calc(50% + 9px);bottom:auto;transform:none}
@@ -702,22 +692,6 @@ show(Number(firstProject)-1);
  function updatePreviewPosition(){hero.style.setProperty('--action-height',action.offsetHeight+'px')}
  new ResizeObserver(updatePreviewPosition).observe(action);
  updatePreviewPosition();
-})();
-</script>
-<script id="previewGuide">
-(function(){
- const hero=document.querySelector('.hero'),video=hero.querySelector('.preview');
- const guide=document.createElement('div');
- guide.className='preview-guide';guide.setAttribute('aria-hidden','true');hero.append(guide);
- function align(){
-  const h=hero.getBoundingClientRect(),v=video.getBoundingClientRect();
-  Object.assign(guide.style,{left:(v.left-h.left)+'px',top:(v.top-h.top)+'px',width:v.width+'px',height:v.height+'px'});
- }
- const observer=new ResizeObserver(align);
- observer.observe(hero);observer.observe(video);observer.observe(hero.querySelector('.action'));
- window.addEventListener('resize',align);
- video.addEventListener('loadedmetadata',align);
- align();
 })();
 </script>
 <style id="swordRainStyle">
