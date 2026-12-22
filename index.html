@@ -274,10 +274,10 @@ body[data-id="3"] .hero .preview{filter:brightness(.88) saturate(.88)}
 
 <style id="scrollCue">
 @media(max-height:739px){.hero{min-height:600px}}
-.scroll-cue{position:absolute;inset:auto 4vw 0;height:clamp(58px,8svh,84px);display:grid;place-items:center;z-index:2}
+.scroll-cue{position:absolute;inset:auto 4vw 0;height:clamp(29px,4svh,42px);display:grid;place-items:center;z-index:2}
 .scroll-cue::before{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,#ffffff24,#ffffff63 50%,#ffffff24)}
-.scroll-cue a{display:grid;place-items:center;width:48px;height:100%;color:#ffffffe0}
-.scroll-cue svg{width:22px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
+.scroll-cue a{display:flex;align-items:center;gap:9px;padding-inline:12px;font-size:13px;letter-spacing:.06em;height:100%;color:#ffffffe0}
+.scroll-cue svg{width:clamp(14px,1.9svh,18px);fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
 .scroll-cue a:is(:hover,:focus-visible),.scroll-cue path{color:var(--tone)}
 @media(prefers-reduced-motion:no-preference){
  .scroll-cue path{animation:wheelDown 1.8s ease-in-out infinite}
@@ -300,7 +300,8 @@ body[data-id="3"] .hero .preview{filter:brightness(.88) saturate(.88)}
 
 <div class="summary"><div class="label" id="tag"></div><p id="description"></p></div></div><video class="preview" muted loop playsinline aria-label="프로젝트 미리보기"></video>
 <div class="scroll-cue">
- <a href="#work" aria-label="아래 작품 목록으로 이동">
+ <a href="#work" aria-label="상호작용, 아래 작품 목록으로 이동">
+  <span>상호작용</span>
   <svg viewBox="0 0 22 34" aria-hidden="true">
    <rect x="2" y="1" width="18" height="29" rx="9"/>
    <path d="M11 7v5" stroke-width="2.6"/>
