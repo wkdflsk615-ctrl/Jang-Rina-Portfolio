@@ -286,7 +286,7 @@ body[data-id="3"] .hero .preview{filter:brightness(.88) saturate(.88)}
 @media(max-width:760px){.scroll-cue{inset-inline:6vw}}
 </style>
 <style>
-#work{scroll-margin-top:28px}
+#work{scroll-margin-top:clamp(32px,5vh,48px)}
 .work-feature{display:grid;grid-template-columns:2.2fr 1fr;align-items:center;gap:4%;margin-top:32px;scroll-margin-top:28px}
 #workVideo{display:block;width:100%;aspect-ratio:16/9;background:#000;outline:1px solid #ffffff30}
 .work-meta h3{font:500 clamp(26px,3vw,40px)/1.2 Cinzel,serif;margin:10px 0 16px}
@@ -368,7 +368,7 @@ function goToWork(){
 }
 $("#open").onclick=()=>{
  $('.tile[aria-pressed=true]').focus({preventScroll:true});
- $(".grid").scrollIntoView({block:"center",behavior:reduced?"instant":"smooth"});
+ $("#work").scrollIntoView({block:"start",behavior:reduced?"instant":"smooth"});
 };
 let active=0;
 function play(v){v.play().catch(()=>{})}
