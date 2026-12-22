@@ -287,14 +287,14 @@ body[data-id="3"] .hero .preview{filter:brightness(.88) saturate(.88)}
 </style>
 <style>
 #work{scroll-margin-top:28px}
-.work-feature{display:grid;grid-template-columns:2.2fr 1fr;align-items:center;gap:4%;margin-bottom:32px}
+.work-feature{display:grid;grid-template-columns:2.2fr 1fr;align-items:center;gap:4%;margin-top:32px;scroll-margin-top:28px}
 #workVideo{display:block;width:100%;aspect-ratio:16/9;background:#000;outline:1px solid #ffffff30}
 .work-meta h3{font:500 clamp(26px,3vw,40px)/1.2 Cinzel,serif;margin:10px 0 16px}
 .work-meta p{font-size:15px;line-height:1.85;color:#ffffffe0}
 #animationView{display:inline-flex;gap:12px;align-items:center;justify-content:center;margin-top:24px;padding:13px 24px;color:var(--tone);border:1px solid currentColor;font-size:15px;font-weight:600}
 #animationView:hover,#animationView:focus-visible{background:var(--panel)}
 @media(max-width:900px){
- .work-feature{grid-template-columns:1fr;gap:22px;margin-bottom:28px}
+ .work-feature{grid-template-columns:1fr;gap:22px;margin-top:28px}
  .work-meta h3{margin:6px 0 10px}
  .work-meta p{font-size:14px}
  #animationView{margin-top:16px}
@@ -326,6 +326,7 @@ body[data-id="3"] .hero .preview{filter:brightness(.88) saturate(.88)}
 </section>
 <div class="wrap">
 <section id="work"><div class="line"><h2 id="workHeading" tabindex="-1">Selected Works</h2></div>
+<div class="grid"></div>
 <div class="work-feature">
  <video id="workVideo" controls playsinline preload="none" aria-labelledby="workTitle"></video>
  <div class="work-meta">
@@ -340,7 +341,7 @@ body[data-id="3"] .hero .preview{filter:brightness(.88) saturate(.88)}
   </button>
  </div>
 </div>
-<div class="grid"></div></section>
+</section>
 <section class="info" id="about"><div><div class="label">About the animator</div><h2>Jang Rina</h2></div><p>안녕하세요, 애니메이터 장리나입니다.<br>캐릭터의 성격이 동작으로 느껴지고, 공간이 하나의 이야기처럼 다가오는 순간을 좋아합니다. 작은 움직임에도 이유가 있는 장면을 만들고 싶습니다.</p></section>
 
 <section class="info" id="contact"><h2>Email</h2><a style="font:500 clamp(20px,2.4vw,34px) Raj;color:var(--tone)" href="mailto:wkdflsk1005@gmail.com">wkdflsk1005@gmail.com</a></section><footer><span>Jang Rina · Seoul, Korea</span><a href="#top">Back to top ↑</a></footer>
@@ -361,8 +362,9 @@ new IntersectionObserver(([entry])=>{
  if(entry.isIntersecting)workVideo.preload='metadata';
 },{rootMargin:'60px'}).observe(workVideo);
 function goToWork(){
- $('#workHeading').focus({preventScroll:true});
- $('#work').scrollIntoView({behavior:reduced?'instant':'smooth'});
+ const feature=$('.work-feature');
+ workVideo.focus({preventScroll:true});
+ feature.scrollIntoView({block:"center",behavior:reduced?"instant":"smooth"});
 }
 $('#open').onclick=goToWork;
 let active=0;
