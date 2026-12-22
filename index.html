@@ -49,8 +49,7 @@ body[data-id="3"] h1{font-size:clamp(44px,5.2vw,92px)}
 .cta:hover{filter:brightness(1.25)}
 .cta span{font:28px Cinzel;line-height:1;color:var(--tone)}
 .preview{width:100%;height:100%;aspect-ratio:16/9;object-fit:cover;background:black;display:block}
-#description .lead{font-size:calc(1em + 2px)}
-#description + p{margin-top:12px}
+#description .swordswoman{font-size:calc(1em + 2px);line-height:1;white-space:nowrap}
 .summary{align-self:center;padding:clamp(20px,2.5vw,40px)}
 .summary p,.info p,dialog p{font-size:15px;line-height:1.9;color:#ffffffe0;margin-top:12px}
 .line{gap:24px;margin:80px auto 30px;justify-content:center}
@@ -284,7 +283,7 @@ body[data-id="3"] .hero .preview{filter:brightness(.88) saturate(.88)}
  프로젝트 자세히 보기
 </button>
 
-<div class="summary"><div class="label" id="tag"></div><p id="description"></p><p id="descriptionMore" hidden></p></div></div><video class="preview" muted loop playsinline aria-label="프로젝트 미리보기"></video>
+<div class="summary"><div class="label" id="tag"></div><p id="description"></p></div></div><video class="preview" muted loop playsinline aria-label="프로젝트 미리보기"></video>
 </section>
 <div class="wrap">
 <section id="work"><div class="line"><h2>Selected Works</h2></div><div class="grid"></div></section>
@@ -324,15 +323,14 @@ function show(i){
  $('#category').textContent='0'+(i+1)+'   /   '+category;
  $('#title').innerHTML=i===3?'The Eternal<br>Empire':name;
  $('#tag').textContent=tag;
- const [intro,followUp]=desc.split('\n');
  const description=$('#description');
- const lead=document.createElement('span');
- if(followUp)lead.className='lead';
- lead.textContent=intro;
- description.replaceChildren(lead);
- const second=$('#descriptionMore');
- second.hidden=!followUp;
- second.textContent=followUp||'';
+ if(i===0){
+  const [intro,followUp]=desc.split('여검사.\n');
+  const word=document.createElement('span');
+  word.className='swordswoman';
+  word.textContent='여검사';
+  description.replaceChildren(intro,word,'.',document.createElement('br'),followUp);
+ }else description.textContent=desc;
  // The Greataxe preview file already begins at the four-second mark.
  const clip='assets/preview-'+(i+1);
  if(preview.getAttribute('src')!==clip+'.mp4'){
