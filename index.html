@@ -361,10 +361,11 @@ const workVideo=$('#workVideo');
 new IntersectionObserver(([entry])=>{
  if(entry.isIntersecting)workVideo.preload='metadata';
 },{rootMargin:'60px'}).observe(workVideo);
-$("#open").onclick=()=>{
+$("#open").onclick=showSelectedWorks;
+function showSelectedWorks(){
  $('.tile[aria-pressed=true]').focus({preventScroll:true});
  $("#work").scrollIntoView({block:"start",behavior:reduced?"instant":"smooth"});
-};
+}
 let active=0;
 function play(v){v.play().catch(()=>{})}
 const switches=[...document.querySelectorAll('.switcher button')];
@@ -416,14 +417,13 @@ function show(i){
 works.forEach(([name,file,focus],i)=>{
  const card=document.createElement('button');
  card.className='tile';
- card.setAttribute("aria-haspopup","dialog");
  const cardImage=i===2?'assets/greataxe-orc.png':still(i);
  const cardFocus=[89,20,79,46][i];
  card.innerHTML='<img alt="" src="'+cardImage+'" style="object-position:'+cardFocus+'% center"><span><span class="num">0'+(i+1)+'</span><strong>'+name+'</strong></span>';
  card.onclick=()=>{
   show(i);
   history.replaceState(null,'','#project-'+(i+1));
-  openAnimation();
+  showSelectedWorks();
  };
  $('.grid').append(card);
 });
