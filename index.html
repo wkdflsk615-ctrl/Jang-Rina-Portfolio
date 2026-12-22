@@ -85,7 +85,7 @@ h1,.reverse h1,body[data-id="3"] h1{font-size:clamp(36px,10vw,66px);margin:10px 
 }
 @media(min-width:801px){.strip{background:linear-gradient(to right,transparent 25%,var(--panel) 25%);border:0;box-shadow:none}.cta{gap:4px;min-height:0}.cta span{font-size:22px}}</style><style>
 body{--shift:-22vw}
-body[data-id="1"]{--shift:18vw}
+body[data-id="1"]{--shift:5vw}
 body[data-id="2"]{--shift:20vw}
 body[data-id="3"]{--shift:0vw}
 header.wrap{width:auto;left:4vw;right:auto;top:5vh;display:block;border:0;height:auto}
@@ -295,7 +295,7 @@ body[data-id="3"] .hero .preview{filter:brightness(.88) saturate(.88)}
 <script>
 const works=[
 ['Sword','sword-background',73,'Female Character','Swordplay · Agility','날렵한 칼날과 가벼운 동작 속에 묵직한 힘을 담은 여검사.\n빠르고 유려한 검술마다 강렬한 파워가 느껴집니다.','검을 휘두르는 순간의 자세와 검 끝이 그리는 궤적을 함께 살펴보세요.'],
-['Spear','spear-background',31,'Male Character','POLEARM ACTION ·\nTHRUST & TIMING','창을 든 남성 캐릭터의 동작과 긴 무기가 만드는 실루엣을 담았습니다.','창의 방향이 바뀔 때 어깨와 팔, 몸의 중심이 어떻게 움직이는지 볼 수 있습니다.'],
+['Spear','spear-background',47,'Male Character','POLEARM ACTION ·\nTHRUST & TIMING','창을 든 남성 캐릭터의 동작과 긴 무기가 만드는 실루엣을 담았습니다.','창의 방향이 바뀔 때 어깨와 팔, 몸의 중심이 어떻게 움직이는지 볼 수 있습니다.'],
 ['Greataxe','greataxe-background',30,'MONSTER CHARACTER','HEAVY AXE · WEIGHT & IMPACT','거대한 도끼를 든 몬스터의 체형에 맞춰 움직임의 리듬을 표현했습니다.','도끼를 쥔 손과 몸통의 움직임을 따라가며 무기의 무게감과 몬스터의 동작을 살펴보세요.'],
 ['The Eternal Empire','empire-dome',52,'Environment','EMPIRE ANIMATION ·\nGRAND SCALE','돔이 솟은 궁전과 그 아래 펼쳐진 도시를 통해 제국의 규모와 분위기를 담았습니다.','건축물의 실루엣과 원경의 깊이를 따라 제국의 공간을 둘러보는 환경 애니메이션입니다.']
 ];
@@ -716,7 +716,7 @@ body[data-id="0"] .scene-effect,body[data-id="1"] .scene-effect{display:block}
      const {x,size,phase}=p;
      const y=855+p.offset-.00052*(x-610)**2+25*Math.sin(time*2+phase);
      if(y < -500 || y>1200)continue;
-     const fade=Math.min(1,Math.max(0,(Math.hypot(x-550,y-275)-170)/140));
+     const fade=Math.min(1,Math.max(0,(Math.hypot(x-795,y-275)-170)/140));
      if(p.leaf){
        const flutter=phase+time*(4+p.spin*.6);
        ctx.save();
@@ -805,7 +805,7 @@ body[data-id="0"] .scene-effect,body[data-id="1"] .scene-effect{display:block}
      p.x+=dt*p.speed*(1+.19*Math.sin(time*2+p.phase));
      if(p.x>1720){p.x=-50;p.offset=rand()*1050-810}
      const x=p.x,y=855+p.offset-.00052*(x-610)**2+16*Math.sin(time*3+p.phase);
-     if(y>-20&&y<961)stone(p,x,y,p.size,Math.min(1,Math.max(0,(Math.hypot(x-550,y-275)-110)/135)));
+     if(y>-20&&y<961)stone(p,x,y,p.size,Math.min(1,Math.max(0,(Math.hypot(x-795,y-275)-110)/135)));
    }
    // Stagger contact so each pebble can rebound independently.
    for(const f of pebbles){
