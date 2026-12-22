@@ -361,11 +361,6 @@ const workVideo=$('#workVideo');
 new IntersectionObserver(([entry])=>{
  if(entry.isIntersecting)workVideo.preload='metadata';
 },{rootMargin:'60px'}).observe(workVideo);
-function goToWork(){
- const feature=$('.work-feature');
- workVideo.focus({preventScroll:true});
- feature.scrollIntoView({block:"center",behavior:reduced?"instant":"smooth"});
-}
 $("#open").onclick=()=>{
  $('.tile[aria-pressed=true]').focus({preventScroll:true});
  $("#work").scrollIntoView({block:"start",behavior:reduced?"instant":"smooth"});
@@ -421,24 +416,26 @@ function show(i){
 works.forEach(([name,file,focus],i)=>{
  const card=document.createElement('button');
  card.className='tile';
+ card.setAttribute("aria-haspopup","dialog");
  const cardImage=i===2?'assets/greataxe-orc.png':still(i);
  const cardFocus=[89,20,79,46][i];
  card.innerHTML='<img alt="" src="'+cardImage+'" style="object-position:'+cardFocus+'% center"><span><span class="num">0'+(i+1)+'</span><strong>'+name+'</strong></span>';
  card.onclick=()=>{
   show(i);
   history.replaceState(null,'','#project-'+(i+1));
-  goToWork();
+  openAnimation();
  };
  $('.grid').append(card);
 });
 let resume;
-$('#animationView').onclick=()=>{
+$("#animationView").onclick=openAnimation;
+function openAnimation(){
  workVideo.pause();
  resume=!preview.paused;preview.pause();storm.pause();
  $('#detailTitle').textContent=works[active][0];
  $('dialog p').textContent=works[active][6];
  film.src=movie(active);film.poster=still(active);modal.showModal();play(film);
-};
+}
 $('dialog button').onclick=()=>modal.close();
 modal.onclose=()=>{film.pause();if(resume)play(preview);if(!active&&!reduced)play(storm)};
 show(Number(firstProject)-1);
