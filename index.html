@@ -383,6 +383,8 @@ show(Number(location.hash.match(/^#project-([1-4])$/)?.[1]||1)-1);
   // flyaways by their local blue-green colour, including outside the matte.
   for(let y=0;y<220;y++)for(let x=0;x<460;x++){
    const n=y*460+x,i=n*4;
+   // Keep the bright sky above the ponytail out of the strand sampler.
+   if(y<15 && x>280)continue;
    const blue=src[i+1]-src[i];
    const strand=1-smooth(3,24,blue);
    const matte=mask[i+3]/255;
@@ -464,7 +466,7 @@ show(Number(location.hash.match(/^#project-([1-4])$/)?.[1]||1)-1);
    }
    // Cover both the original video silhouette and the narrower moving locks.
    const outer=smooth(280,316,x)*(1-smooth(420,449,x))*smooth(14,37,y)*(1-smooth(181,210,y));
-   const alpha=edge*Math.max(outer,smooth(0,10,envelope[i+3]))*smooth(3,16,distance);
+   const alpha=edge*smooth(17,28,y)*Math.max(outer,smooth(0,10,envelope[i+3]))*smooth(3,16,distance);
    if(!alpha)continue;
    pixels.data[i+3]=255*alpha;
    // Follow the arch of the upper locks, then the downward sweep at the tips.
@@ -477,6 +479,23 @@ show(Number(location.hash.match(/^#project-([1-4])$/)?.[1]||1)-1);
    samples.push({i,x,y,flex,tuck,delay:length*.014,
     upper:1-smooth(27,57,band),lower:smooth(78,134,band)});
   }
+ }
+ // The highlights move in the source video. Cache the original sky at
+ // native resolution and feather it into the video below the lights.
+ let fixedSky;
+ function drawFixedSky(w,h){
+  if(!hairScene.complete||!hairScene.naturalWidth)return;
+  if(!fixedSky){
+   fixedSky=document.createElement('canvas');
+   fixedSky.width=1672;fixedSky.height=106;
+   const skyCtx=fixedSky.getContext('2d');
+   skyCtx.drawImage(hairScene,0,0);
+   const fade=skyCtx.createLinearGradient(0,80,0,106);
+   fade.addColorStop(0,'white');fade.addColorStop(1,'transparent');
+   skyCtx.globalCompositeOperation='destination-in';
+   skyCtx.fillStyle=fade;skyCtx.fillRect(0,0,1672,106);
+  }
+  ctx.drawImage(fixedSky,0,0,w,106*h/941);
  }
  function drawBackHair(w,h,now){
   if(!base){
@@ -556,6 +575,7 @@ show(Number(location.hash.match(/^#project-([1-4])$/)?.[1]||1)-1);
        x,da,x2-x,db-da+.35);
     }
    }
+   drawFixedSky(w,h);
    drawBackHair(w,h,now);
    canvas.classList.add('ready');
   }catch(e){canvas.classList.remove('ready')}
