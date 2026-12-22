@@ -343,7 +343,8 @@ show(Number(location.hash.match(/^#project-([1-4])$/)?.[1]||1)-1);
 (function(){
  const canvas=document.getElementById('chestCanvas'),ctx=canvas.getContext('2d',{alpha:false});
  const scene=document.getElementById('scene'),video=document.getElementById('storm');
- const hair=new Image();
+ const hair=new Image(),hairScene=new Image();
+ hairScene.src='assets/sword-background.png';
  hair.src='assets/sword-hair-layer.png';
  const hairPatch=document.createElement('canvas'),sourcePatch=document.createElement('canvas');
  hairPatch.width=sourcePatch.width=460;hairPatch.height=sourcePatch.height=220;
@@ -370,8 +371,11 @@ show(Number(location.hash.match(/^#project-([1-4])$/)?.[1]||1)-1);
   sourceCtx.clearRect(0,0,460,220);
   sourceCtx.drawImage(hair,150,0);
   const mask=sourceCtx.getImageData(0,0,460,220).data;
-  sourceCtx.drawImage(scene,1010,62,460,220,0,0,460,220);
+  sourceCtx.clearRect(0,0,460,220);
+  sourceCtx.drawImage(hairScene,1010,62,460,220,0,0,460,220);
   const src=sourceCtx.getImageData(0,0,460,220).data;
+  // Never cache an incomplete background or the matte as the sky.
+  if(src[3]!==255||src[src.length-1]!==255||src[2]===0)return;
   base=new Float32Array(src.length);
   sky=new Float32Array(src);
   const coverage=new Float32Array(460*220);
@@ -407,7 +411,7 @@ show(Number(location.hash.match(/^#project-([1-4])$/)?.[1]||1)-1);
    for(let c=0;c<3;c++)base[i+c]=src[i+c]-(1-a)*sky[i+c];
   }
   // Fill newly exposed sky from an unobstructed strip beyond the ponytail.
-  sourceCtx.drawImage(scene,1435,62,35,220,0,0,135,220);
+  sourceCtx.drawImage(hairScene,1435,62,35,220,0,0,135,220);
   const clearSky=sourceCtx.getImageData(0,0,135,220).data;
   for(let y=0;y<220;y++)for(let x=290;x<425;x++){
    const mix=smooth(290,327,x)*(1-smooth(390,425,x))*smooth(7,25,y)*(1-smooth(150,182,y));
@@ -475,8 +479,11 @@ show(Number(location.hash.match(/^#project-([1-4])$/)?.[1]||1)-1);
   }
  }
  function drawBackHair(w,h,now){
-  if(!hair.naturalWidth||!scene.naturalWidth)return;
-  if(!base)prepareHair();
+  if(!base){
+   if(!hair.complete||!hair.naturalWidth||!hairScene.complete||!hairScene.naturalWidth)return;
+   prepareHair();
+   if(!base)return;
+  }
   const t=(now-start)*.001,out=pixels.data;
   for(const {i,x,y,flex,tuck,delay,upper,lower,wisp} of samples){
    let sx,sy;
@@ -500,6 +507,7 @@ show(Number(location.hash.match(/^#project-([1-4])$/)?.[1]||1)-1);
     sy=y+lift*smooth(0,60,lift<0?y:219-y);
    }
    sx=Math.max(0,Math.min(458.99,sx));
+   sy=Math.max(0,Math.min(218.99,sy));
    const u=Math.floor(sx),v=Math.floor(sy),fx=sx-u,fy=sy-v;
    // Bilinear sampling keeps fine strands continuous between frames.
    let background=0;
@@ -524,6 +532,7 @@ show(Number(location.hash.match(/^#project-([1-4])$/)?.[1]||1)-1);
   if(now-last<33||document.hidden||document.querySelector('dialog[open]'))return;
   last=now;
   const src=video.readyState>=2&&video.videoWidth?video:scene;
+  if(src===scene&&(!scene.complete||!scene.naturalWidth)){canvas.classList.remove('ready');return}
   const sw=src.videoWidth||src.naturalWidth,sh=src.videoHeight||src.naturalHeight;
   if(!sw||!sh)return;
   const w=Math.min(1280,sw),h=Math.round(w*sh/sw);
