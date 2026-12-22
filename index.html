@@ -30,8 +30,8 @@ nav,.label,footer,.num{font:600 15px Raj,sans-serif;letter-spacing:.15em;text-tr
 .brand:before{content:"✦";color:var(--tone);margin-right:12px}
 nav a:hover,footer a:hover,.label,.num{color:var(--tone)}
 .hero{height:clamp(520px,74svh,920px);position:relative;isolation:isolate;overflow:hidden}
-.hero #scene,.hero #storm,.hero #chestCanvas,.hero .scene-effect,.hero:before,.hero:after,.tile img,.tile:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.hero #scene,.hero #storm,.hero #chestCanvas,.hero .scene-effect{z-index:-3;object-position:var(--focus) 27%}
+.hero #scene,.hero #storm,.hero #chestCanvas,.hero :is(.scene-effect,.spear-motion),.hero:before,.hero:after,.tile img,.tile:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero #scene,.hero #storm,.hero #chestCanvas,.hero :is(.scene-effect,.spear-motion){z-index:-3;object-position:var(--focus) 27%}
 .hero:before,.hero:after,.tile:after{content:"";pointer-events:none}
 .hero:before{z-index:-2;background:linear-gradient(var(--dir,90deg),var(--base),transparent 72%);opacity:.9}
 .hero:after{z-index:-1;background:linear-gradient(to bottom,#03070bd9,transparent 25%,transparent 60%,var(--base) 99%)}
@@ -93,7 +93,7 @@ header .brand{font:600 clamp(20px,1.95vw,36px) Cinzel;letter-spacing:-.03em}
 header nav{margin-top:5vh;display:grid;gap:0;width:clamp(130px,12vw,220px)}
 header nav a{font:700 18px Raj;letter-spacing:.09em;padding:6px 0;border-bottom:1px solid #ffffff42}
 .hero{height:100svh;min-height:660px;background:radial-gradient(ellipse at 50% 40%,var(--glow),var(--base) 82%)}
-.hero #scene,.hero #storm,.hero #chestCanvas,.hero .scene-effect{transform:translateX(var(--shift));object-position:var(--focus) 30%;mask-image:linear-gradient(90deg,transparent,#000 19%,#000 82%,transparent)}
+.hero #scene,.hero #storm,.hero #chestCanvas,.hero :is(.scene-effect,.spear-motion){transform:translateX(var(--shift));object-position:var(--focus) 30%;mask-image:linear-gradient(90deg,transparent,#000 19%,#000 82%,transparent)}
 .hero:before{opacity:1;background:linear-gradient(90deg,var(--base) 0%,transparent 42% 59%,var(--base) 100%)}
 .hero:after{background:linear-gradient(0deg,var(--base),transparent 26% 86%,#0003)}
 .hero .copy{position:absolute;left:10vw;top:57%;width:29vw;text-align:left;margin:0}
@@ -121,7 +121,7 @@ header.wrap{top:18px;right:5vw;left:5vw;display:flex}
 header nav{display:flex;margin:0;width:auto;gap:14px}
 header nav a{font-size:13px;border:0}
 .hero{min-height:740px;height:100svh}
-.hero #scene,.hero #storm,.hero #chestCanvas,.hero .scene-effect{height:65%;transform:none;mask-image:linear-gradient(#000 58%,transparent)}
+.hero #scene,.hero #storm,.hero #chestCanvas,.hero :is(.scene-effect,.spear-motion){height:65%;transform:none;mask-image:linear-gradient(#000 58%,transparent)}
 .hero:before{background:linear-gradient(#0007,transparent 20%)}
 .hero .copy{top:auto;bottom:30%;left:6%;width:90%;transform:none}
 .hero h1,body[data-id="2"] .hero h1,body[data-id="3"] .hero h1{font-size:clamp(32px,9vw,56px);margin:6px 0}
@@ -143,9 +143,9 @@ body[data-id="2"]{--shift:-20vw}
    #000 60%,rgba(0,0,0,.97) 63%,rgba(0,0,0,.86) 66%,
    rgba(0,0,0,.65) 69%,rgba(0,0,0,.36) 72%,
    rgba(0,0,0,.11) 75%,rgba(0,0,0,.014) 77%,transparent 78%)}
- .art-window #scene,.art-window #storm,.art-window #chestCanvas,.art-window .scene-effect{mask-image:linear-gradient(to right,transparent,black 19%)}
+ .art-window #scene,.art-window #storm,.art-window #chestCanvas,.art-window :is(.scene-effect,.spear-motion){mask-image:linear-gradient(to right,transparent,black 19%)}
  /* Sword’s layer fade ends offscreen. Keep the same 42% hero shading on both. */
- body[data-id="1"] .art-window :is(#scene,#storm,#chestCanvas,.scene-effect){mask-image:none}
+ body[data-id="1"] .art-window :is(#scene,#storm,#chestCanvas,.scene-effect,.spear-motion){mask-image:none}
 }
 @media(max-width:760px){
  
@@ -645,6 +645,10 @@ show(Number(firstProject)-1);
 })();
 </script>
 <style id="swordRainStyle">
+.spear-motion{display:none;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+ body[data-id="1"] .spear-motion.ready{display:block}
+}
 .scene-effect{pointer-events:none;display:none}
 body[data-id="0"] .scene-effect,body[data-id="1"] .scene-effect{display:block}
 @media(prefers-reduced-motion:reduce){.scene-effect{display:none!important}}
@@ -655,7 +659,12 @@ body[data-id="0"] .scene-effect,body[data-id="1"] .scene-effect{display:block}
  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
  canvas.width=1672;canvas.height=941;
  canvas.className='scene-effect';canvas.setAttribute('aria-hidden','true');
- movie.parentElement.append(canvas);
+ const spear=document.createElement('video');
+ spear.className='spear-motion';
+ spear.muted=true;spear.loop=true;spear.playsInline=true;
+ spear.setAttribute('aria-hidden','true');
+ spear.addEventListener('playing',()=>spear.classList.add('ready'));
+ movie.parentElement.append(spear,canvas);
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const rand=Math.random;
  const scenery=new Path2D('M0 0H1672V941H0Z M925 350L925 276Q929 220 987 183L970 253L1072 276Q1082 160 1188 135Q1290 32 1370 142L1386 243L1310 302L1393 318L1495 390Q1560 367 1520 244Q1620 312 1510 525L1672 536V941H620L715 687L892 663L1012 556L1107 546L1093 495Z M190 272L1328 698L1310 742Z');
@@ -792,7 +801,9 @@ body[data-id="0"] .scene-effect,body[data-id="1"] .scene-effect{display:block}
    const offset=1.85*Math.cos(u*8)*(1-u);
    const left=Math.round(x)-36,top=Math.round(y)-36;
    local.clearRect(0,0,72,72);
-   local.drawImage(artwork,left-offset,top+offset*.6,72,72,0,0,72,72);
+   const source=spear.readyState>=2?spear:artwork;
+   const ratio=source===spear?spear.videoHeight/941:1;
+   local.drawImage(source,left-offset,(top+offset*.6)*ratio,72,72*ratio,0,0,72,72);
    local.globalCompositeOperation='destination-in';
    local.fillStyle=edge;
    local.fillRect(0,0,72,72);
@@ -861,7 +872,11 @@ body[data-id="0"] .scene-effect,body[data-id="1"] .scene-effect{display:block}
  const dialog=document.querySelector('dialog');
  function sync(){
    if(document.body.dataset.id!=='1'||reduced.matches||document.hidden||!visible||dialog.open){
+     spear.pause();
      launch(0);
+   }else if(spear.paused){
+     if(!spear.src)spear.src='assets/spear-motion.mp4';
+     spear.play().catch(()=>spear.classList.remove('ready'));
    }
    if(visible&&!document.hidden&&!reduced.matches&&['0','1'].includes(document.body.dataset.id)&&!dialog.open){
      if(!id){last=performance.now();id=requestAnimationFrame(draw)}
