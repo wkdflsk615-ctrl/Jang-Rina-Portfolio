@@ -366,7 +366,10 @@ function goToWork(){
  workVideo.focus({preventScroll:true});
  feature.scrollIntoView({block:"center",behavior:reduced?"instant":"smooth"});
 }
-$('#open').onclick=goToWork;
+$("#open").onclick=()=>{
+ $('.tile[aria-pressed=true]').focus({preventScroll:true});
+ $(".grid").scrollIntoView({block:"center",behavior:reduced?"instant":"smooth"});
+};
 let active=0;
 function play(v){v.play().catch(()=>{})}
 const switches=[...document.querySelectorAll('.switcher button')];
