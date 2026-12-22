@@ -30,8 +30,8 @@ nav,.label,footer,.num{font:600 15px Raj,sans-serif;letter-spacing:.15em;text-tr
 .brand:before{content:"✦";color:var(--tone);margin-right:12px}
 nav a:hover,footer a:hover,.label,.num{color:var(--tone)}
 .hero{height:clamp(520px,74svh,920px);position:relative;isolation:isolate;overflow:hidden}
-.hero #scene,.hero #storm,.hero #chestCanvas,.hero .sword-rain,.hero:before,.hero:after,.tile img,.tile:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.hero #scene,.hero #storm,.hero #chestCanvas,.hero .sword-rain{z-index:-3;object-position:var(--focus) 27%}
+.hero #scene,.hero #storm,.hero #chestCanvas,.hero .scene-effect,.hero:before,.hero:after,.tile img,.tile:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero #scene,.hero #storm,.hero #chestCanvas,.hero .scene-effect{z-index:-3;object-position:var(--focus) 27%}
 .hero:before,.hero:after,.tile:after{content:"";pointer-events:none}
 .hero:before{z-index:-2;background:linear-gradient(var(--dir,90deg),var(--base),transparent 72%);opacity:.9}
 .hero:after{z-index:-1;background:linear-gradient(to bottom,#03070bd9,transparent 25%,transparent 60%,var(--base) 99%)}
@@ -93,7 +93,7 @@ header .brand{font:600 clamp(20px,1.95vw,36px) Cinzel;letter-spacing:-.03em}
 header nav{margin-top:5vh;display:grid;gap:0;width:clamp(130px,12vw,220px)}
 header nav a{font:700 18px Raj;letter-spacing:.09em;padding:6px 0;border-bottom:1px solid #ffffff42}
 .hero{height:100svh;min-height:660px;background:radial-gradient(ellipse at 50% 40%,var(--glow),var(--base) 82%)}
-.hero #scene,.hero #storm,.hero #chestCanvas,.hero .sword-rain{transform:translateX(var(--shift));object-position:var(--focus) 30%;mask-image:linear-gradient(90deg,transparent,#000 19%,#000 82%,transparent)}
+.hero #scene,.hero #storm,.hero #chestCanvas,.hero .scene-effect{transform:translateX(var(--shift));object-position:var(--focus) 30%;mask-image:linear-gradient(90deg,transparent,#000 19%,#000 82%,transparent)}
 .hero:before{opacity:1;background:linear-gradient(90deg,var(--base) 0%,transparent 42% 59%,var(--base) 100%)}
 .hero:after{background:linear-gradient(0deg,var(--base),transparent 26% 86%,#0003)}
 .hero .copy{position:absolute;left:10vw;top:57%;width:29vw;text-align:left;margin:0}
@@ -121,7 +121,7 @@ header.wrap{top:18px;right:5vw;left:5vw;display:flex}
 header nav{display:flex;margin:0;width:auto;gap:14px}
 header nav a{font-size:13px;border:0}
 .hero{min-height:740px;height:100svh}
-.hero #scene,.hero #storm,.hero #chestCanvas,.hero .sword-rain{height:65%;transform:none;mask-image:linear-gradient(#000 58%,transparent)}
+.hero #scene,.hero #storm,.hero #chestCanvas,.hero .scene-effect{height:65%;transform:none;mask-image:linear-gradient(#000 58%,transparent)}
 .hero:before{background:linear-gradient(#0007,transparent 20%)}
 .hero .copy{top:auto;bottom:30%;left:6%;width:90%;transform:none}
 .hero h1,body[data-id="2"] .hero h1,body[data-id="3"] .hero h1{font-size:clamp(32px,9vw,56px);margin:6px 0}
@@ -143,7 +143,7 @@ body[data-id="2"]{--shift:-20vw}
    #000 60%,rgba(0,0,0,.97) 63%,rgba(0,0,0,.86) 66%,
    rgba(0,0,0,.65) 69%,rgba(0,0,0,.36) 72%,
    rgba(0,0,0,.11) 75%,rgba(0,0,0,.014) 77%,transparent 78%)}
- .art-window #scene,.art-window #storm,.art-window #chestCanvas,.art-window .sword-rain{mask-image:linear-gradient(to right,transparent,black 19%)}
+ .art-window #scene,.art-window #storm,.art-window #chestCanvas,.art-window .scene-effect{mask-image:linear-gradient(to right,transparent,black 19%)}
 }
 @media(max-width:760px){
  
@@ -643,16 +643,16 @@ show(Number(firstProject)-1);
 })();
 </script>
 <style id="swordRainStyle">
-.sword-rain{pointer-events:none;display:none}
-body[data-id="0"] .sword-rain{display:block}
-@media(prefers-reduced-motion:reduce){.sword-rain{display:none!important}}
+.scene-effect{pointer-events:none;display:none}
+body[data-id="0"] .scene-effect,body[data-id="1"] .scene-effect{display:block}
+@media(prefers-reduced-motion:reduce){.scene-effect{display:none!important}}
 </style>
-<script id="swordRain">
+<script id="sceneEffects">
 (function(){
  const hero=document.querySelector('.hero'),movie=document.getElementById('storm');
  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
  canvas.width=1672;canvas.height=941;
- canvas.className='sword-rain';canvas.setAttribute('aria-hidden','true');
+ canvas.className='scene-effect';canvas.setAttribute('aria-hidden','true');
  movie.parentElement.append(canvas);
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const rand=Math.random;
@@ -697,9 +697,56 @@ body[data-id="0"] .sword-rain{display:block}
      ctx.restore();
    }
  }
+ // Follow the painted sweep, in the artwork's native coordinates.
+ const wind=Array.from({length:200},(_,i)=>{
+   const rock=i<42, ribbon=i>=42&&i<80;
+   const size=rock?6+rand()**2*21:ribbon?1+rand()*5:1+rand()*2;
+   const vertices=rock?Array.from({length:6},(_,j)=>{
+     const a=(j+rand()*.45)*Math.PI/3,r=.6+rand()*.5;
+     return [Math.cos(a)*r,Math.sin(a)*r*.7];
+   }):null;
+   return {rock,ribbon,size,vertices,x:rand()*2100-200,offset:rand()*1140-870,
+     speed:260+rand()*380+(ribbon?450:size*10),phase:rand()*6.28,spin:rand()*6-3,
+     length:ribbon?110+rand()*340:6+rand()*14};
+ });
+ function drawWind(dt){
+   ctx.save();
+   for(const p of wind){
+     p.x+=dt*p.speed*(1+.19*Math.sin(time*2+p.phase));
+     if(p.x>2100){p.x=-180;p.offset=rand()*1140-870}
+     const {x,size,phase,vertices}=p;
+     const y=855+p.offset-.00052*(x-610)**2+25*Math.sin(time*2+phase);
+     if(y < -500 || y>1200)continue;
+     const fade=Math.min(1,Math.max(0,(Math.hypot(x-550,y-275)-170)/140));
+     if(p.rock){
+       ctx.save();
+       ctx.translate(x,y);ctx.rotate(phase+time*p.spin);
+       ctx.scale(size,size*(.68+.32*Math.cos(time*3+phase)));
+       ctx.globalAlpha=fade*(.58+size*.016);
+       for(let j=0;j<6;j++){
+         const a=vertices[j],b=vertices[(j+1)%6];
+         const light=Math.cos(j*Math.PI/3+phase+time*p.spin+1.1);
+         ctx.fillStyle=light>.91?'#d59863':light>.5?'#785343':light>0?'#493539':'#211a20';
+         ctx.beginPath();ctx.moveTo(-.18,.12);ctx.lineTo(...a);ctx.lineTo(...b);ctx.fill();
+       }
+       ctx.restore();
+     }else{
+       const l=p.length,slope=-.00104*(x-610),end=y-l*slope-.00052*l*l;
+       ctx.globalAlpha=fade*(p.ribbon ? .25 : .72)*(.8+.2*Math.sin(time*4+phase));
+       ctx.fillStyle=p.ribbon?'#fff5df':'#ffcc83';
+       ctx.beginPath();ctx.moveTo(x,y);
+       ctx.quadraticCurveTo(x-l/2,y-l*slope/2-size,x-l,end);
+       ctx.quadraticCurveTo(x-l/2,y-l*slope/2+size,x,y);ctx.fill();
+     }
+   }
+   ctx.restore();
+ }
  function draw(now){
    const dt=Math.min(.05,(now-last)/1000);last=now; time+=dt;
    ctx.clearRect(0,0,1672,941);
+   if(document.body.dataset.id==='1'){
+     drawWind(dt);id=requestAnimationFrame(draw);return;
+   }
    for(let i=0;i<layers.length;i++){
      ctx.save();
      if(i<3)ctx.clip(scenery,'evenodd');
@@ -730,7 +777,7 @@ body[data-id="0"] .sword-rain{display:block}
  }
  const dialog=document.querySelector('dialog');
  function sync(){
-   if(visible&&!document.hidden&&!reduced.matches&&document.body.dataset.id==='0'&&!dialog.open){
+   if(visible&&!document.hidden&&!reduced.matches&&['0','1'].includes(document.body.dataset.id)&&!dialog.open){
      if(!id){last=performance.now();id=requestAnimationFrame(draw)}
    }else{
      cancelAnimationFrame(id);id=0;
