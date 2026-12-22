@@ -487,15 +487,19 @@ show(Number(location.hash.match(/^#project-([1-4])$/)?.[1]||1)-1);
   if(!hairScene.complete||!hairScene.naturalWidth)return;
   if(!fixedSky){
    fixedSky=document.createElement('canvas');
-   fixedSky.width=1672;fixedSky.height=106;
+   fixedSky.width=1672;fixedSky.height=460;
    const skyCtx=fixedSky.getContext('2d');
-   skyCtx.drawImage(hairScene,0,0);
+   // Combine the top strip and the sky beside the shoulder in a single mask.
+   skyCtx.filter='blur(6px)';
+   skyCtx.fill(new Path2D('M1370 -25 H1700 V438 H1580 L1555 396 L1490 417 L1440 371 L1360 313 L1324 295 L1360 251 L1370 182 Z'));
+   skyCtx.filter='none';
    const fade=skyCtx.createLinearGradient(0,80,0,106);
    fade.addColorStop(0,'white');fade.addColorStop(1,'transparent');
-   skyCtx.globalCompositeOperation='destination-in';
    skyCtx.fillStyle=fade;skyCtx.fillRect(0,0,1672,106);
+   skyCtx.globalCompositeOperation='source-in';
+   skyCtx.drawImage(hairScene,0,0);
   }
-  ctx.drawImage(fixedSky,0,0,w,106*h/941);
+  ctx.drawImage(fixedSky,0,0,w,fixedSky.height*h/941);
  }
  function drawBackHair(w,h,now){
   if(!base){
