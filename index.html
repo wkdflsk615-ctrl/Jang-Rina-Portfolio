@@ -85,7 +85,7 @@ h1,.reverse h1,body[data-id="3"] h1{font-size:clamp(36px,10vw,66px);margin:10px 
 }
 @media(min-width:801px){.strip{background:linear-gradient(to right,transparent 25%,var(--panel) 25%);border:0;box-shadow:none}.cta{gap:4px;min-height:0}.cta span{font-size:22px}}</style><style>
 body{--shift:-22vw}
-body[data-id="1"]{--shift:5vw}
+body[data-id="1"]{--shift:0vw}
 body[data-id="2"]{--shift:20vw}
 body[data-id="3"]{--shift:0vw}
 header.wrap{width:auto;left:4vw;right:auto;top:5vh;display:block;border:0;height:auto}
@@ -144,6 +144,8 @@ body[data-id="2"]{--shift:-20vw}
    rgba(0,0,0,.65) 69%,rgba(0,0,0,.36) 72%,
    rgba(0,0,0,.11) 75%,rgba(0,0,0,.014) 77%,transparent 78%)}
  .art-window #scene,.art-window #storm,.art-window #chestCanvas,.art-window .scene-effect{mask-image:linear-gradient(to right,transparent,black 19%)}
+ /* Sword’s layer fade ends offscreen. Keep the same 42% hero shading on both. */
+ body[data-id="1"] .art-window :is(#scene,#storm,#chestCanvas,.scene-effect){mask-image:none}
 }
 @media(max-width:760px){
  
