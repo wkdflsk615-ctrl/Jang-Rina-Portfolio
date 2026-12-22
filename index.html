@@ -777,29 +777,6 @@ body[data-id="0"] .scene-effect,body[data-id="1"] .scene-effect{display:block}
    });
  }
  launch(0);
- // Feather a displaced patch of the artwork behind the moving particles.
- const artwork=document.getElementById('scene');
- const patch=document.createElement('canvas');
- patch.width=patch.height=72;
- const local=patch.getContext('2d');
- const edge=local.createRadialGradient(36,36,7,36,36,36);
- edge.addColorStop(0,'black');
- edge.addColorStop(1,'transparent');
- function tremor(x,y,u){
-   if(!artwork.complete||!artwork.naturalWidth)return;
-   const offset=1.85*Math.cos(u*8)*(1-u);
-   const left=Math.round(x)-36,top=Math.round(y)-36;
-   local.clearRect(0,0,72,72);
-   local.drawImage(artwork,left-offset,top+offset*.6,72,72,0,0,72,72);
-   local.globalCompositeOperation='destination-in';
-   local.fillStyle=edge;
-   local.fillRect(0,0,72,72);
-   local.globalCompositeOperation='source-over';
-   ctx.save();
-   ctx.globalCompositeOperation='destination-over';
-   ctx.drawImage(patch,left,top);
-   ctx.restore();
- }
  function drawStones(dt){
    for(const p of stones){
      p.x+=dt*p.speed*(1+.19*Math.sin(time*2+p.phase));
@@ -816,7 +793,6 @@ body[data-id="0"] .scene-effect,body[data-id="1"] .scene-effect{display:block}
        stone(f.rock,x,f.y+.00052*((f.x-610)**2-(x-610)**2)-130*t,f.size*depth,1);
        continue;
      }
-     if(t<.14)tremor(f.x,f.y,t/.14);
      const fade=1-t/.23;
      stone(f.rock,f.x-180*t,f.y-85*t+1450*t*t,f.size/(1+6*t),fade);
    }
