@@ -274,10 +274,10 @@ body[data-id="3"] .hero .preview{filter:brightness(.88) saturate(.88)}
 
 <style id="scrollCue">
 @media(max-height:739px){.hero{min-height:600px}}
-.scroll-cue{position:absolute;inset:auto 4vw 0;height:clamp(29px,4svh,42px);display:grid;place-items:center;z-index:2}
+.scroll-cue{position:absolute;inset:auto 4vw 0;height:calc(clamp(29px,4svh,42px) + 4px);display:grid;place-items:center;z-index:2}
 .scroll-cue::before{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,#ffffff24,#ffffff63 50%,#ffffff24)}
 .scroll-cue a{display:flex;align-items:center;gap:9px;padding-inline:12px;font-size:13px;letter-spacing:.06em;height:100%;color:#ffffffe0}
-.scroll-cue svg{width:clamp(14px,1.9svh,18px);fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
+.scroll-cue svg{width:clamp(12.6px,1.71svh,16.2px);fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
 .scroll-cue a:is(:hover,:focus-visible),.scroll-cue path{color:var(--tone)}
 @media(prefers-reduced-motion:no-preference){
  .scroll-cue path{animation:wheelDown 1.8s ease-in-out infinite}
