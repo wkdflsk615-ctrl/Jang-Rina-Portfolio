@@ -1,6 +1,15 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>03 · Jang Rina — Animation Portfolio</title>
+<script>
+ const firstProject=location.hash.match(/^#project-([1-4])$/)?.[1]||1;
+ const posterLink=document.createElement('link');
+ posterLink.rel='preload';
+ posterLink.as='image';
+ posterLink.href='assets/preview-'+firstProject+'.jpg';
+ posterLink.fetchPriority='high';
+ document.head.append(posterLink);
+</script>
 <style>
 @font-face{font-family:Cinzel;src:url(assets/Cinzel.ttf)}
 @font-face{font-family:Raj;src:url(assets/Rajdhani.ttf)}
@@ -314,7 +323,14 @@ function show(i){
  $('#title').innerHTML=i===3?'The Eternal<br>Empire':name;
  $('#tag').textContent=tag;
  $('#description').textContent=desc;
- preview.poster=i===3?still(i):'';preview.loop=i!==2;preview.onloadedmetadata=()=>{if(i===2)preview.currentTime=4};preview.onended=()=>{if(i===2){preview.currentTime=4;if(!reduced)play(preview)}};preview.src=movie(i);preview.muted=true;
+ // The Greataxe preview file already begins at the four-second mark.
+ const clip='assets/preview-'+(i+1);
+ if(preview.getAttribute('src')!==clip+'.mp4'){
+  preview.poster=clip+'.jpg';
+  preview.preload=reduced?'none':'auto';
+  preview.muted=true;
+  preview.src=clip+'.mp4';
+ }
  if(!reduced)play(preview);
  document.querySelectorAll('.tile').forEach((t,j)=>t.setAttribute('aria-pressed',i===j));
 }
@@ -336,7 +352,7 @@ $('#open').onclick=()=>{
 };
 $('dialog button').onclick=()=>modal.close();
 modal.onclose=()=>{film.pause();if(resume)play(preview);if(!active&&!reduced)play(storm)};
-show(Number(location.hash.match(/^#project-([1-4])$/)?.[1]||1)-1);
+show(Number(firstProject)-1);
 </script>
 
 <script>
