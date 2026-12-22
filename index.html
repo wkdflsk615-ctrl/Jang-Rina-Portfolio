@@ -139,19 +139,10 @@ body[data-id="2"]{--shift:-20vw}
 .art-window{position:absolute;inset:0;z-index:-3}
 @media(min-width:761px){
  /* One screen-space fade after the photo and motion layers are composited. */
- .art-window{
-   --edge-fade:#000 60%,rgba(0,0,0,.97) 63%,rgba(0,0,0,.86) 66%,
-     rgba(0,0,0,.65) 69%,rgba(0,0,0,.36) 72%,
-     rgba(0,0,0,.11) 75%,rgba(0,0,0,.014) 77%,transparent 78%;
-   --right-fade:linear-gradient(to right,var(--edge-fade));
-   mask-image:var(--right-fade)
- }
- /* Mirror Sword's right edge and keep the shared hero shading. */
- body[data-id="1"] .art-window{
-   mask-image:linear-gradient(to left,var(--edge-fade)),var(--right-fade);
-   mask-composite:intersect
- }
- body[data-id="1"] .art-window :is(#scene,#storm,#chestCanvas,.scene-effect){mask-image:none}
+ .art-window{mask-image:linear-gradient(to right,
+   #000 60%,rgba(0,0,0,.97) 63%,rgba(0,0,0,.86) 66%,
+   rgba(0,0,0,.65) 69%,rgba(0,0,0,.36) 72%,
+   rgba(0,0,0,.11) 75%,rgba(0,0,0,.014) 77%,transparent 78%)}
  .art-window #scene,.art-window #storm,.art-window #chestCanvas,.art-window .scene-effect{mask-image:linear-gradient(to right,transparent,black 19%)}
 }
 @media(max-width:760px){
