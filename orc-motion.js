@@ -62,7 +62,7 @@
   }
   function breath(t){
    const phase=(t+30)%3/3;
-   return .5-.5*Math.cos(Math.PI*(phase<.34?phase/.34:(1-phase)/.66));
+   return (1-Math.cos(Math.PI*(phase<.34?phase/.34:(1-phase)/.66)))/3;
   }
   return time=>{
    const b=breath(time),reveal=ease(b*6),h=breath(time-.105),a=2*Math.PI*time/3;
