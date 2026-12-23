@@ -1,0 +1,107 @@
+// Coordinates are relative to the upper body crop in greataxe-orc.png.
+(() => {
+ const scene=document.querySelector('#scene'), hero=document.querySelector('.hero');
+ const dialog=document.querySelector('dialog'), reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ const canvas=document.createElement('canvas'), ctx=canvas.getContext('2d');
+ canvas.className='orc-motion';
+ canvas.setAttribute('aria-hidden','true');
+ scene.after(canvas);
+ const X=800,W=740,H=590;
+ const ease=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
+ const mix=(a,b,k)=>a+(b-a)*k;
+ const torso='M163 225 Q256 106 363 129 L390 143 421 168 Q454 171 484 206 L535 239 592 258 606 290 645 319 664 363 662 388 694 400 703 438 615 445 548 510 470 521 390 560 217 535 151 470 139 441 117 433 129 404 121 347 126 340 129 285 140 254Z';
+ const face='M255 216 Q270 166 330 171 Q370 178 370 228 Q393 219 375 263 L349 311 302 346 262 339 251 282Z';
+ const hand='M347 570 L486 500 534 505 585 440 630 433 668 431 711 460 740 470V590H347Z';
+ const tags=[
+  {path:'M180 304 L222 313 Q184 379 160 445 L116 433 Q148 362 180 304Z',x:194,y:320},
+  {path:'M295 354 L341 359 Q314 415 299 490 L248 479 Q264 409 295 354Z',x:313,y:368}
+ ];
+ let frame=0,visible=false,render,last=0;
+ function prepare(){
+  canvas.width=scene.naturalWidth;canvas.height=scene.naturalHeight;
+  ctx.drawImage(scene,0,0);
+  const tmp=document.createElement('canvas');tmp.width=W;tmp.height=H;
+  const g=tmp.getContext('2d',{willReadFrequently:true});
+  function mask(path,blur,pad=0){
+   g.clearRect(0,0,W,H);g.save();g.filter='blur('+blur+'px)';
+   const shape=new Path2D(path);g.fill(shape);
+   if(pad){g.lineWidth=pad;g.stroke(shape)}
+   g.restore();return g.getImageData(0,0,W,H).data;
+  }
+  const outline=mask(torso,1), skull=mask(face,6,22), fixed=mask(hand,5);
+  const tagMasks=tags.map(t=>mask(t.path,5,17));
+  const pixels=ctx.getImageData(X,0,W,H), out=pixels.data, src=out.slice();
+  const plate=src.slice();
+  // Reveal a narrow strip of lake or scarf beneath the lifted outer pendant.
+  for(let y=397;y<452;y++)for(let x=110;x<167;x++){
+   const edge=432+(x-116)*.28;
+   const n=(y*W+x)*4;
+   const sample=x<139?((y+9)*W+102+Math.floor((x-110)*.32))*4:((y+17)*W+x+9)*4;
+   const weight=ease((y-edge+23)/4)*ease((x+0.45*(y-432)-112)/3)*ease((edge+6-y)/5)*ease((x-110)/5)*ease((166-x)/6);
+   for(let c=0;c<3;c++)plate[n+c]=mix(src[n+c],src[sample+c],weight);
+  }
+  // Precompute the deformation field once. Outside the moving silhouette
+  // pixels always come from the untouched still, never a previous frame.
+  const fields=new Float32Array(W*H*7);
+  for(let y=90;y<H;y++)for(let x=75;x<W;x++){
+   const p=y*W+x,k=p*7,n=p*4+3;
+   if(!outline[n] && (x<90||y<99||x>716))continue;
+   const arm=1-ease((x-435)/120)*ease((y-325)/108);
+   const trunk=arm*ease((y-97)/108)*ease((554-y)/109)*(1-fixed[n]/255);
+   const shoulder=ease((x-365)/130);
+   let dx=trunk*Math.max(-7,Math.min(10,(x-310)*.039));
+   let dy=-trunk*(21+6*shoulder);
+   let head=skull[n]/255;
+   for(let i=0;i<2;i++){
+    const m=tagMasks[i][n]/255,t=tags[i];
+    dx=mix(dx,i?0:-4,m);dy=mix(dy,i?-19:-16,m);head*=1-m;
+    fields[k+3+i*2]=m*(y-t.y);
+    fields[k+4+i*2]=m*(t.x-x);
+   }
+   fields[k]=dx*(1-head);fields[k+1]=dy*(1-head);fields[k+2]=head;
+  }
+  function breath(t){
+   const phase=(t+30)%3/3;
+   return .5-.5*Math.cos(Math.PI*(phase<.34?phase/.34:(1-phase)/.66));
+  }
+  return time=>{
+   const b=breath(time),reveal=ease(b*6),h=breath(time-.105),a=2*Math.PI*time/3;
+   const l=.032*Math.sin(a-.7)+.009*Math.sin(2*a),r=-.04*Math.sin(a-1.1)-.012*Math.sin(2*a);
+   for(let y=90;y<557;y++)for(let x=75;x<725;x++){
+    const p=y*W+x,k=p*7,n=p*4;
+    if(!fields[k+1] && !fields[k+2] && !fields[k+3] && !fields[k+5])continue;
+    const u=x-fields[k]*b+2*h*fields[k+2]-l*fields[k+3]-r*fields[k+5];
+    const v=y-fields[k+1]*b+7*h*fields[k+2]-l*fields[k+4]-r*fields[k+6];
+    const ix=u|0,iy=v|0,j=(iy*W+ix)*4,fx=u-ix,fy=v-iy;
+    const alpha=mix(mix(outline[j+3],outline[j+7],fx),mix(outline[j+W*4+3],outline[j+W*4+7],fx),fy)/255;
+    for(let c=0;c<3;c++){
+     const q=j+c;
+     out[n+c]=mix(mix(src[n+c],plate[n+c],reveal),mix(mix(src[q],src[q+4],fx),mix(src[q+W*4],src[q+W*4+4],fx),fy),alpha);
+    }
+   }
+   ctx.putImageData(pixels,X,0,75,90,650,467);
+  };
+ }
+ function draw(now){
+  frame=requestAnimationFrame(draw);
+  if(now-last<32)return;
+  last=now;
+  render(now/1000);
+  canvas.classList.add('ready');
+ }
+ function sync(){
+  const active=document.body.dataset.id==='2'&&!reduced.matches;
+  if(!active)canvas.classList.remove('ready');
+  if(!active||!visible||document.hidden||dialog.open||!scene.complete||!scene.naturalWidth){
+   cancelAnimationFrame(frame);frame=0;return;
+  }
+  if(!render)render=prepare();
+  if(!frame)frame=requestAnimationFrame(draw);
+ }
+ new IntersectionObserver(([e])=>{visible=e.isIntersecting;sync()}).observe(hero);
+ new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['data-id']});
+ new MutationObserver(sync).observe(dialog,{attributes:true,attributeFilter:['open']});
+ scene.addEventListener('load',sync);
+ document.addEventListener('visibilitychange',sync);
+ reduced.addEventListener('change',sync);
+})();
