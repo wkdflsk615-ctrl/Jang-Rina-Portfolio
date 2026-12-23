@@ -277,35 +277,61 @@ body[data-id="3"] .hero .preview{filter:brightness(.88) saturate(.88)}
 </style>
 <style>
 #work{scroll-margin-top:clamp(32px,5vh,48px)}
+#work .grid{width:min(100%,660px);margin:auto;grid-template-columns:repeat(4,1fr);gap:2px}
+.tile,.standard{
+ --cloth:#b3c6da;--ink:#101e30;position:relative;isolation:isolate;overflow:hidden;
+ clip-path:polygon(0 0,100% 0,100% 86%,50% 100%,0 86%);
+ background:linear-gradient(90deg,#0003,transparent 44%,#0004),var(--cloth);color:var(--ink);
+ display:block;text-align:center;padding:0;aspect-ratio:auto;height:clamp(200px,30vw,345px)
+}
+.tile:nth-child(2){--cloth:#603923;--ink:#ffda8a}
+.tile:nth-child(3){--cloth:#173634;--ink:#aad1a5}
+.tile:nth-child(4){--cloth:#471d28;--ink:#e6bf87}
+.tile img,.standard img{position:absolute;inset:0;width:100%;height:61%;object-fit:cover;mask-image:linear-gradient(black 46%,transparent);z-index:-1}
+.tile:after{background:linear-gradient(90deg,#0004,transparent 15%,transparent 85%,#0004);box-shadow:inset 0 1px #fff6}
+.tile:not([aria-pressed=true]):not(:hover){filter:brightness(.74)}
+.tile:focus-visible,.tile[aria-pressed=true]{box-shadow:inset 0 3px #ffefc6}
+.tile:focus-visible{outline:2px solid white;outline-offset:-5px}
+.crest{position:absolute;top:49%;left:0;width:100%;height:22%;fill:currentColor}
+.tile strong,.standard strong{position:absolute;top:75%;left:0;width:100%;font:600 clamp(10px,1.6vw,18px) Cinzel,serif;text-transform:uppercase}
 #swordProfile:not([hidden]){
- display:grid;grid-template-columns:32% 25% 1fr;gap:4%;align-items:center;
- margin-top:18px;border-block:1px solid #89ceff66;
- background:linear-gradient(115deg,#142e48,#0d1e31 55%,#091522);
- font-size:14px;color:#d4e4f5
+ position:relative;display:grid;grid-template-columns:16% 56% 28%;margin:32px auto 0;
+ border-block:1px solid #a5b4c54d;background:#04090f;color:#e5e8ed;max-width:980px
 }
+#swordProfile:before{content:'◆';position:absolute;top:-17px;left:25%;width:50%;color:#b4c5d8;font-size:10px;text-align:center;line-height:1px;background:linear-gradient(90deg,transparent,#8297af 43%,transparent 43% 57%,#8297af 57%,transparent)}
+.standard{height:90%}
 .identity{
- align-self:stretch;display:flex;flex-direction:column;justify-content:end;
- padding:24px;min-height:260px;
- background:linear-gradient(0deg,#041021 0%,transparent 65%),linear-gradient(90deg,#03122480,transparent 70%,#102338),url(assets/sword-background.png) 89% 32%/cover
+ display:flex;flex-direction:column;justify-content:end;align-items:center;min-height:425px;padding-bottom:26px;
+ background:linear-gradient(0deg,#04090f,transparent 36%),linear-gradient(90deg,#04090f,transparent 24% 78%,#04090f),url(assets/sword-background.png) 96% center/cover
 }
-.identity span,.attributes small{font:600 13px Raj,sans-serif;color:var(--tone);letter-spacing:2px}
-.identity h3{font-size:30px;line-height:1.3;color:white;margin:6px 0}
-#swordProfile h4{display:flex;align-items:center;justify-content:space-between;color:white;margin:0 0 14px;padding-bottom:9px;border-bottom:1px solid #89ceff40;font-size:16px}
-.attributes>div,.techniques>div{display:flex;align-items:center;gap:14px;margin:10px 0;font-variant-numeric:tabular-nums}
-.attributes>div{display:grid;grid-template-columns:42px 1fr 20px;line-height:2.3}
-.attributes i{height:5px;background:linear-gradient(90deg,#348ad2,#b5ebff) left/var(--stat) 100% no-repeat,#253b51}
-.techniques{padding:24px 24px 16px 0;font-size:13px;line-height:1.55}
-.techniques b{display:block;font-size:15px;color:#bce5ff}
-.techniques svg{width:44px;flex:none;padding:4px;border-radius:50%;border:1px solid #699fc9;background:radial-gradient(#255481,#061220);stroke:#cdf2ff;stroke-width:1.6;fill:#82d6ff33}
-@media(max-width:900px){
- #swordProfile:not([hidden]){grid-template-columns:1fr 1fr;gap:0}
- .attributes,.techniques{padding:20px}
- .techniques{grid-column:1/-1}
+.identity span{display:none}
+.identity h3,.sheet h3{font:500 26px/1.5 'Batang',serif;letter-spacing:4px;margin:0}
+.identity div{color:#c7d5e4;font-size:13px}
+.sheet{padding:28px 10% 20px 4%;align-self:center}
+.sheet h3{font-size:21px}
+.sheet h4{font-weight:500;margin:20px 0 8px;padding-bottom:5px;border-bottom:1px solid #8192a57a;font-size:14px;color:#c6d6e7}
+.sheet small{float:right;font:500 13px Raj;letter-spacing:1px}
+.attributes>div{display:flex;justify-content:space-between;align-items:center;font-size:14px;line-height:2;font-variant-numeric:tabular-nums}
+.attributes span{color:#c6d6e7;font-weight:bold}
+.skills{display:flex;justify-content:space-between;gap:5px}
+.skills button{font-size:12px;white-space:nowrap}
+.skills svg{display:block;width:46px;margin:4px auto 6px;border:1px solid #8294a8;border-radius:50%;padding:5px;stroke:currentColor;stroke-width:1.6;fill:#ffffff18}
+.skills button:is(:hover,[aria-pressed=true]) svg{color:white;border-color:#ceeaff;background:radial-gradient(#336090,#081727);box-shadow:0 0 14px #78bfff45}
+#skillText{margin:12px 0 0;color:#b5c7da;font-size:13px;min-height:3.5em}
+@media(max-width:850px){
+ #swordProfile:not([hidden]){grid-template-columns:17% 49% 34%}
+ .identity{background-position:center,center,86% center}
 }
-@media(max-width:560px){
- #swordProfile:not([hidden]){grid-template-columns:1fr}
- .identity{min-height:210px;padding:16px}
- .techniques{padding-top:0}
+@media(max-width:680px){
+ #swordProfile:not([hidden]){grid-template-columns:23% 77%}
+ .identity{min-height:300px;background-position:center,center,88% center}
+ .standard{height:240px}
+ .sheet{grid-column:1/-1;display:grid;grid-template-columns:37% 57%;gap:0 6%;padding:14px}
+ .sheet h3{grid-column:1/-1;font-size:17px}
+ .sheet small{display:none}
+ .skills button{font-size:10px}
+ .skills svg{width:39px}
+ .sheet h4{margin-top:10px}
 }
 .work-feature{display:grid;grid-template-columns:2.2fr 1fr;align-items:center;gap:4%;margin-top:32px;scroll-margin-top:28px}
 #workVideo{display:block;width:100%;aspect-ratio:16/9;background:#000;outline:1px solid #ffffff30}
@@ -348,33 +374,29 @@ body[data-id="3"] .hero .preview{filter:brightness(.88) saturate(.88)}
 <section id="work"><div class="line"><h2 id="workHeading" tabindex="-1">Selected Works</h2></div>
 <div class="grid"></div>
 <section id="swordProfile" aria-labelledby="swordName" hidden>
+ <div class="standard" aria-hidden="true"></div>
  <div class="identity">
   <span>01　 /　 SWORD</span>
   <h3 id="swordName">여검사</h3>
   <div>장검　·　근접 공격형</div>
  </div>
+ <div class="sheet"><h3>캐릭터 정보</h3>
  <div class="attributes">
   <h4>전투 능력치 <small>MAX 100</small></h4>
-  <div>공격력 <i style="--stat:88%"></i>88</div>
-  <div>방어력 <i style="--stat:62%"></i>62</div>
-  <div>민첩성 <i style="--stat:96%"></i>96</div>
-  <div>체력 <i style="--stat:74%"></i>74</div>
+  <div>공격력 <span>88</span></div>
+  <div>방어력 <span>62</span></div>
+  <div>민첩성 <span>96</span></div>
+  <div>체력 <span>74</span></div>
  </div>
  <div class="techniques">
   <h4>검술 스킬</h4>
-  <div>
-   <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 35 14 26M8 20 20 32M13 24 29 6 36 4 34 11 16 27Z M4 14 16 10 8 16M24 32 30 24 26 36"/></svg>
-   <div><b>섬광 베기</b>단숨에 거리를 좁히며 적을 벤다.</div>
+  <div class="skills">
+   <button aria-pressed="true" data-description="단숨에 거리를 좁히며 적을 벤다."><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 35 14 26M8 20 20 32M13 24 29 6 36 4 34 11 16 27Z M4 14 16 10 8 16M24 32 30 24 26 36"/></svg>섬광 베기</button>
+   <button aria-pressed="false" data-description="검의 궤적을 바꿔 세 번 연달아 벤다."><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 28Q10 9 34 5Q14 13 6 28ZM10 34Q18 14 36 13Q23 18 10 34ZM19 36Q24 24 35 23Q26 28 19 36Z"/></svg>연속 참격</button>
+   <button aria-pressed="false" data-description="체중을 실어 검을 내리쳐 방어를 깨뜨린다."><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M17 5H23L22 23 20 30 18 23ZM11 10H29M5 21 13 27 8 14M35 21 27 27 32 14M3 34 12 31 15 34 20 30 25 34 28 31 37 34"/></svg>낙뢰 일격</button>
   </div>
-  <div>
-   <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 28Q10 9 34 5Q14 13 6 28ZM10 34Q18 14 36 13Q23 18 10 34ZM19 36Q24 24 35 23Q26 28 19 36Z"/></svg>
-   <div><b>연속 참격</b>검의 궤적을 바꿔 세 번 연달아 벤다.</div>
-  </div>
-  <div>
-   <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M17 5H23L22 23 20 30 18 23ZM11 10H29M5 21 13 27 8 14M35 21 27 27 32 14M3 34 12 31 15 34 20 30 25 34 28 31 37 34"/></svg>
-   <div><b>낙뢰 일격</b>체중을 실어 검을 내리쳐 방어를 깨뜨린다.</div>
-  </div>
- </div>
+  <p id="skillText" aria-live="polite">단숨에 거리를 좁히며 적을 벤다.</p>
+ </div></div>
 </section>
 <div class="work-feature">
  <video id="workVideo" controls playsinline preload="none" aria-labelledby="workTitle"></video>
@@ -464,12 +486,25 @@ function show(i){
  if(!reduced)play(preview);
  document.querySelectorAll('.tile').forEach((t,j)=>t.setAttribute('aria-pressed',i===j));
 }
+const arms=[
+ 'M30 0 35 12 32 35H28L25 12ZM4 9 23 19 25 26 11 21ZM8 23 25 29 26 34 15 31ZM15 36 26 37 30 33 34 37 45 36 42 42 33 41 32 52 35 56 30 60 25 56 28 52 27 41 18 42ZM56 9 37 19 35 26 49 21ZM52 23 35 29 34 34 45 31Z',
+ 'M30 0 39 22 32 30 32 59H28V30L21 22ZM8 14 25 30 25 36 13 29ZM52 14 35 30 35 36 47 29ZM8 34 25 40V45L14 42ZM52 34 35 40V45L46 42Z',
+ 'M30 2 35 10 33 53 30 60 27 53 25 10ZM8 4Q18 16 25 12V26Q15 24 9 38Q-2 23 8 4ZM52 4Q42 16 35 12V26Q45 24 51 38Q62 23 52 4Z',
+ 'M2 14 16 24 19 7 27 22 30 0 33 22 41 7 44 24 58 14 51 37H9ZM9 40H51V45H9ZM15 48H45L30 59Z'
+];
+const skills=document.querySelectorAll('.skills button');
+skills.forEach(skill=>skill.onclick=()=>{
+ skills.forEach(item=>item.setAttribute('aria-pressed',item===skill));
+ $('#skillText').textContent=skill.dataset.description;
+});
 works.forEach(([name,file,focus],i)=>{
  const card=document.createElement('button');
  card.className='tile';
  const cardImage=i===2?'assets/greataxe-orc.png':still(i);
  const cardFocus=[89,20,79,46][i];
- card.innerHTML='<img alt="" src="'+cardImage+'" style="object-position:'+cardFocus+'% center"><span><span class="num">0'+(i+1)+'</span><strong>'+name+'</strong></span>';
+ card.innerHTML='<img alt="" src="'+cardImage+'" style="object-position:'+cardFocus+'% center"><svg class="crest" aria-hidden="true" viewBox="0 0 60 60"><path d="'+arms[i]+'"/></svg><strong>'+(i===3?'Empire':name)+'</strong>';
+ card.setAttribute('aria-label',name);
+ if(!i) $('.standard').innerHTML=card.innerHTML;
  card.onclick=()=>{
   show(i);
   history.replaceState(null,'','#project-'+(i+1));
