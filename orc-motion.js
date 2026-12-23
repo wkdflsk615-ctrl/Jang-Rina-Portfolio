@@ -99,6 +99,7 @@
    path.setAttribute('d',d);
    const length=path.getTotalLength();
    const points=Array.from({length:601},(_,i)=>path.getPointAtLength(length*i/600));
+   points.reverse();
    return points.map((p,i)=>{
     const a=points[Math.max(0,i-1)],b=points[Math.min(600,i+1)];
     const angle=Math.atan2(b.y-a.y,b.x-a.x);
@@ -106,23 +107,23 @@
    });
   });
   const rand=Math.random;
-  const streaks=curves.flatMap((curve,k)=>Array.from({length:k===2?18:32},(_,i)=>({
-   curve,start:k*.17+(i?rand()*.44:0),speed:.78+rand()*.24,
+  const streaks=curves.flatMap((curve,k)=>Array.from({length:k===2?14:22},(_,i)=>({
+   curve,phaseOffset:i?rand():k/3,period:i?1.12+rand()*.54:1.24,
    length:i?40+rand()*192:310,width:i?.6+rand()*3:8,
    offset:i?(rand()-.5)*158:0,phase:rand()*6,core:i===0
   })));
   const particles=Array.from({length:260},(_,i)=>{
    const dust=i<28,grit=i>=172,rock=grit||(i>=28&&i<95);
    const t=rand();
-   return {dust,rock,grit,x:315+t*660,y:660+t*250+rand()*96,
-    start:.4+t*.39+rand()*.33,speed:420+rand()*760,up:140+rand()*530,
+   return {dust,rock,grit,x:1050+t*650,y:740+rand()*204,
+    start:rand()*2.4,speed:720+rand()*700,up:170+rand()*480,
     size:grit?1+rand()*3:dust?45+rand()*98:rock?2+rand()**2*10:1+rand()*3,
-    spin:rand()*14-7,life:.58+rand()*.88};
+    spin:rand()*14-7,life:.78+rand()*.68};
   });
   const haze=ctx.createRadialGradient(0,0,0,0,0,1);
   haze.addColorStop(0,'#c59b60');haze.addColorStop(1,'#98693a00');
   const spark=ctx.createRadialGradient(0,0,0,0,0,1);
-  spark.addColorStop(0,'#f6ffcf');spark.addColorStop(.18,'#84ff40');spark.addColorStop(1,'#18ff4400');
+  spark.addColorStop(0,'#f6ffcf');spark.addColorStop(.18,'#b8ffdc');spark.addColorStop(1,'#18ff4400');
   function ribbon(s,head,scale,color,alpha){
    const lo=Math.max(0,head-s.length),hi=Math.min(600,head);
    if(lo>=hi)return;
@@ -130,33 +131,34 @@
    for(const side of [1,-1]){
     for(let j=0;j<=40;j++){
      const i=Math.round(mix(lo,hi,side>0?j/40:1-j/40));
-     const p=s.curve[i],u=(head-i)/s.length;
+     const p=s.curve[i],u=Math.max(0,Math.min(1,(head-i)/s.length));
      const width=s.width*scale*Math.sin(Math.PI*u)**.72*(1.2-u);
-     const d=s.offset*(.32+i/520)+Math.sin(i*.026+s.phase)*6+side*width;
+     const d=s.offset*(.32+(600-i)/520)+Math.sin(i*.026+s.phase)*6+side*width;
      ctx.lineTo(p.x+d*p.nx,p.y+d*p.ny);
     }
    }
    ctx.fillStyle=color;ctx.globalAlpha=alpha;ctx.fill();
   }
   return time=>{
-   const t=time%3;
+   // Stagger individual loops so the wind never pauses between sweeps.
    ctx.save();
    ctx.globalCompositeOperation='lighter';
    for(const s of streaks){
-    const head=(t-s.start)*710/s.speed;
-    if(head<0||head>600+s.length)continue;
+    const head=((time/s.period+s.phaseOffset)%1)*(600+s.length);
     const a=ease(head/95)*ease((600+s.length-head)/210);
     if(s.core){
-     ribbon(s,head,9,'#0aff44',a*.1);
-     ribbon(s,head,4,'#21ff36',a*.24);
-     ribbon(s,head,1.7,'#6aff26',a*.66);
+     ribbon(s,head,9,'#42ff89',a*.1);
+     ribbon(s,head,4,'#52ff94',a*.24);
+     ribbon(s,head,1.7,'#9cffb3',a*.66);
     }
-    ribbon(s,head,1,s.core?'#f3ffcd':'#63ff33',a*(s.core?.98:.52));
+    ribbon(s,head,1,s.core?'#ffffff':'#bbffdc',a*(s.core?.98:.52));
    }
    for(const p of particles){
-    const age=t-p.start,u=age/p.life;
+    const age=(time+p.start)%2.4,u=age/p.life;
     if(u<=0||u>=1)continue;
-    const x=p.x+p.speed*age,y=p.y-p.up*age+(p.rock?410:170)*age*age;
+    const x=p.x-p.speed*age;
+    const bend=Math.max(0,875-x);
+    const y=p.y-p.up*age+(p.rock?285:120)*age*age-.00054*bend*bend;
     const size=p.size;
     ctx.save();ctx.translate(x,y);
     ctx.globalAlpha=ease(u*7)*ease((1-u)*2.8);
@@ -168,7 +170,7 @@
      ctx.fillStyle=p.grit?'#c38951':'#886644';ctx.beginPath();ctx.moveTo(-1,-.3);ctx.lineTo(-.05,-.14);ctx.lineTo(.8,-.45);ctx.lineTo(-.2,-.86);ctx.lineTo(-1,-.3);ctx.fill();
      ctx.strokeStyle=p.grit?'#d4a361':'#b1f478';ctx.lineWidth=.1;ctx.beginPath();ctx.moveTo(-1,-.3);ctx.lineTo(-.2,-.86);ctx.lineTo(.8,-.45);ctx.stroke();
     }else{
-     ctx.rotate(Math.atan2(340*age-p.up,p.speed));
+     ctx.rotate(Math.atan2(240*age-p.up-.00108*bend*p.speed,-p.speed));
      ctx.scale(size*(p.dust?1.55:6),size*(p.dust?.56:1.6));
      if(p.dust)ctx.globalAlpha*=.18;
      ctx.fillStyle=p.dust?haze:spark;ctx.fillRect(-1,-1,2,2);
