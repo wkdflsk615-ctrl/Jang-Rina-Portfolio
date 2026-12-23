@@ -17,9 +17,47 @@
   {path:'M295 354 L341 359 Q314 415 299 490 L248 479 Q264 409 295 354Z',x:313,y:368}
  ];
  let frame=0,visible=false,render,last=0;
+ // Keep the whole belt in a single continuous field, including the hanging links.
+ function prepareBelt(breath){
+  const left=700,top=430,w=620,h=260;
+  const data=ctx.getImageData(left,top,w,h),dst=data.data,base=dst.slice();
+  const belt=new Float32Array(w*h),chain=new Float32Array(w*h);
+  const edge=[[0,154],[58,112],[96,68],[160,49],[208,29],[245,36],[269,51],
+   [343,66],[395,80],[476,101],[530,94],[575,68],[620,94]];
+  for(let i=1;i<edge.length;i++){
+   const [x0,y0]=edge[i-1],[x1,y1]=edge[i];
+   for(let x=x0;x<x1;x++){
+    const rim=mix(y0,y1,(x-x0)/(x1-x0));
+    for(let y=0;y<h;y++){
+     const p=y*w+x;
+     const hanging=184-0.0019*(x-292)**2;
+     const weight=ease((y-rim-2)/23)*ease((h-y-5)/46)*ease((x-51)/115)*ease((582-x)/64);
+     belt[p]=weight;
+     chain[p]=weight*ease((y-hanging+66)/42)*ease((hanging+59-y)/40)*ease((x-160)/45);
+    }
+   }
+  }
+  return t=>{
+   const lift=3*breath(t-.08),lag=3.9*breath(t-.21)-lift;
+   const swing=.95*Math.sin(t*2*Math.PI/3-.9);
+   for(let y=25;y<h-4;y++)for(let x=52;x<582;x++){
+    const p=y*w+x;
+    if(!belt[p])continue;
+    const u=x+chain[p]*swing,v=y+belt[p]*lift+chain[p]*lag;
+    const ix=u|0,iy=v|0,fx=u-ix,fy=v-iy;
+    for(let c=0;c<3;c++){
+     const j=4*(iy*w+ix)+c;
+     dst[p*4+c]=mix(mix(base[j],base[j+4],fx),mix(base[j+4*w],base[j+4*w+4],fx),fy);
+    }
+   }
+   ctx.putImageData(data,left,top);
+   return dst;
+  };
+ }
  function prepare(){
   canvas.width=scene.naturalWidth;canvas.height=scene.naturalHeight;
   ctx.drawImage(scene,0,0);
+  const drawBelt=prepareBelt(breath);
   const tmp=document.createElement('canvas');tmp.width=W;tmp.height=H;
   const g=tmp.getContext('2d',{willReadFrequently:true});
   function mask(path,blur,pad=0){
@@ -77,19 +115,26 @@
    return (1-Math.cos(Math.PI*(phase<.34?phase/.34:(1-phase)/.66)))/3;
   }
   return time=>{
-   const b=breath(time),reveal=ease(b*6),h=breath(time-.105),a=2*Math.PI*time/3;
+   const lower=drawBelt(time);
+   const b=breath(time),reveal=ease(b*6),h=breath(time-.075),a=2*Math.PI*time/3;
    const l=.032*Math.sin(a-.7)+.009*Math.sin(2*a),r=-.04*Math.sin(a-1.1)-.012*Math.sin(2*a);
    for(let y=90;y<557;y++)for(let x=75;x<725;x++){
     const p=y*W+x,k=p*7,n=p*4;
     if(!fields[k+1] && !fields[k+2] && !fields[k+3] && !fields[k+5])continue;
-    const u=x-fields[k]*b+2*h*fields[k+2]-l*fields[k+3]-r*fields[k+5];
-    const v=y-fields[k+1]*b+7*h*fields[k+2]-l*fields[k+4]-r*fields[k+6];
+    const u=x-fields[k]*b+4*h*fields[k+2]-l*fields[k+3]-r*fields[k+5];
+    const v=y-fields[k+1]*b+17*h*fields[k+2]-l*fields[k+4]-r*fields[k+6];
     const ix=u|0,iy=v|0,j=(iy*W+ix)*4,fx=u-ix,fy=v-iy;
     const alpha=mix(mix(outline[j+3],outline[j+7],fx),mix(outline[j+W*4+3],outline[j+W*4+7],fx),fy)/255;
     for(let c=0;c<3;c++){
      const q=j+c;
      out[n+c]=mix(mix(src[n+c],plate[n+c],reveal),mix(mix(src[q],src[q+4],fx),mix(src[q+W*4],src[q+W*4+4],fx),fy),alpha);
     }
+   }
+   // Composite both fields along the traced rim, with no rectangular seam.
+   for(let y=430;y<557;y++)for(let x=75;x<520;x++){
+    if(y<waist[x])continue;
+    const srcIndex=((y-430)*620+x+100)*4,dest=(y*W+x)*4;
+    for(let c=0;c<3;c++)out[dest+c]=lower[srcIndex+c];
    }
    ctx.putImageData(pixels,X,0,75,90,650,467);
   };
