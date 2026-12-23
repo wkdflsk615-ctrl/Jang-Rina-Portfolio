@@ -42,12 +42,21 @@
   }
   // Precompute the deformation field once. Outside the moving silhouette
   // pixels always come from the untouched still, never a previous frame.
+  // Trace the top of the waist chain, buckle and gold rim in crop coordinates.
+  const rim=[[0,450],[135,450],[146,458],[159,479],[188,485],[244,495],
+   [249,504],[303,513],[362,524],[385,527],[420,520],[453,509],[476,492],[W,477]];
+  const waist=new Float32Array(W);
+  for(let i=1;i<rim.length;i++){
+   const [x0,y0]=rim[i-1], [x1,y1]=rim[i];
+   for(let x=x0;x<x1;x++)waist[x]=mix(y0,y1,(x-x0)/(x1-x0));
+  }
   const fields=new Float32Array(W*H*7);
   for(let y=90;y<H;y++)for(let x=75;x<W;x++){
    const p=y*W+x,k=p*7,n=p*4+3;
+   if(y>=waist[x])continue;
    if(!outline[n] && (x<90||y<99||x>716))continue;
    const arm=1-ease((x-435)/120)*ease((y-325)/108);
-   const trunk=arm*ease((y-97)/108)*ease((554-y)/109)*(1-fixed[n]/255);
+   const trunk=arm*ease((y-97)/108)*(1-fixed[n]/255);
    const shoulder=ease((x-365)/130);
    let dx=trunk*Math.max(-7,Math.min(10,(x-310)*.039));
    let dy=-trunk*(21+6*shoulder);
@@ -58,7 +67,10 @@
     fields[k+3+i*2]=m*(y-t.y);
     fields[k+4+i*2]=m*(t.x-x);
    }
+   // Ease the abdomen to rest before the belt, including pendant influence.
+   const falloff=ease((waist[x]-y)/84);
    fields[k]=dx*(1-head);fields[k+1]=dy*(1-head);fields[k+2]=head;
+   for(let j=0;j<7;j++)fields[k+j]*=falloff;
   }
   function breath(t){
    const phase=(t+30)%3/3;
