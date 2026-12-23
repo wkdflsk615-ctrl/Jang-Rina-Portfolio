@@ -18,7 +18,9 @@
  ];
  let frame=0,visible=false,render,last=0;
  // Keep the whole belt in a single continuous field, including the hanging links.
- function prepareBelt(breath){
+ function prepareBelt(breath,mask){
+  const buckle=mask('M248 48 L346 64 348 149 315 175 260 157 238 133Z',3,8);
+  const links=mask('M145 66 L203 57 235 71 232 133 272 177 316 181 363 132 366 105 415 114 413 147 531 102 571 89 545 142 425 193 369 184 318 230 264 213 219 192 181 149 183 98Z',6,5);
   const left=700,top=430,w=620,h=260;
   const data=ctx.getImageData(left,top,w,h),dst=data.data,base=dst.slice();
   const belt=new Float32Array(w*h),chain=new Float32Array(w*h);
@@ -30,10 +32,10 @@
     const rim=mix(y0,y1,(x-x0)/(x1-x0));
     for(let y=0;y<h;y++){
      const p=y*w+x;
-     const hanging=184-0.0019*(x-292)**2;
+     const k=(y*W+x)*4+3;
      const weight=ease((y-rim-2)/23)*ease((h-y-5)/46)*ease((x-51)/115)*ease((582-x)/64);
      belt[p]=weight;
-     chain[p]=weight*ease((y-hanging+66)/42)*ease((hanging+59-y)/40)*ease((x-160)/45);
+     chain[p]=weight*(links[k]/255)*(1-buckle[k]/255)*ease((y-62)/100);
     }
    }
   }
@@ -54,10 +56,39 @@
    return dst;
   };
  }
+ // Two overlapping cloth tails. Displace only the painted strips, with
+ // a soft margin for their moving edges and no motion at the shoulder.
+ function prepareCloth(mask){
+  const w=540,h=390,left=1131;
+  const back=mask('M70 120 Q101 111 117 91 Q161 71 201 109 L256 151 Q330 161 344 114 Q419 58 480 95 L540 134 V208 L501 169 Q414 117 375 166 L339 190 256 184 177 112 Q142 100 115 135Z',3,10);
+  const front=mask('M19 113 Q50 98 212 184 Q191 98 152 85 Q210 89 253 149 L313 192 422 232 449 275 540 290V365H407L369 301 333 284 285 300 259 256 206 236 160 211 91 169Z',3,10);
+  const data=ctx.getImageData(left,0,w,h),dst=data.data,src=dst.slice();
+  const far=new Float32Array(w*h),near=new Float32Array(w*h);
+  for(let y=64;y<h;y++)for(let x=60;x<w;x++){
+   const k=(y*W+x)*4+3,p=y*w+x;
+   const gain=ease((x-60)/445)*ease((h-3-y)/37)*ease((x-y+37)/50);
+   near[p]=gain*front[k]/255;
+   far[p]=gain*back[k]/255*(1-front[k]/255);
+  }
+  return t=>{
+   for(let x=60;x<w;x++){
+    const a=2*Math.PI*t/3-x*.014;
+    const f=7*Math.sin(a)+1.6*Math.sin(2*a+.4),n=5.5*Math.sin(a-1.15)+1.3*Math.cos(2*a);
+    for(let y=64;y<h;y++){
+     const p=y*w+x;
+     if(!far[p]&&!near[p])continue;
+     const v=y+f*far[p]+n*near[p],j=((v|0)*w+x)*4;
+     for(let c=0;c<3;c++)dst[p*4+c]=mix(src[j+c],src[j+4*w+c],v-(v|0));
+    }
+   }
+   ctx.putImageData(data,left,0);
+   return dst;
+  };
+ }
  function prepare(){
   canvas.width=scene.naturalWidth;canvas.height=scene.naturalHeight;
   ctx.drawImage(scene,0,0);
-  const drawBelt=prepareBelt(breath);
+
   const tmp=document.createElement('canvas');tmp.width=W;tmp.height=H;
   const g=tmp.getContext('2d',{willReadFrequently:true});
   function mask(path,blur,pad=0){
@@ -66,6 +97,7 @@
    if(pad){g.lineWidth=pad;g.stroke(shape)}
    g.restore();return g.getImageData(0,0,W,H).data;
   }
+  const drawBelt=prepareBelt(breath,mask),drawCloth=prepareCloth(mask);
   const outline=mask(torso,1), skull=mask(face,6,22), fixed=mask(hand,5);
   const tagMasks=tags.map(t=>mask(t.path,5,17));
   const pixels=ctx.getImageData(X,0,W,H), out=pixels.data, src=out.slice();
@@ -100,6 +132,9 @@
    const chest=ease((y-280)/65)*(1-ease((y-395)/57))*(1-shoulder);
    const abdomen=ease((y-411)/65)*ease((x-155)/65)*ease((485-x)/70);
    let dy=-trunk*(21+6*shoulder-2.1*chest+4*abdomen);
+   // Fade the abdomen first. The plates move rigidly down to their tips.
+   const falloff=ease((waist[x]-y)/(84-13*abdomen));
+   dx*=falloff;dy*=falloff;
    let head=skull[n]/255;
    for(let i=0;i<2;i++){
     const m=tagMasks[i][n]/255,t=tags[i];
@@ -107,17 +142,18 @@
     fields[k+3+i*2]=m*(y-t.y);
     fields[k+4+i*2]=m*(t.x-x);
    }
-   // Ease the abdomen to rest before the belt, including pendant influence.
-   const falloff=ease((waist[x]-y)/(84-13*abdomen));
    fields[k]=dx*(1-head);fields[k+1]=dy*(1-head);fields[k+2]=head;
-   for(let j=0;j<7;j++)fields[k+j]*=falloff;
+
   }
   function breath(t){
    const phase=(t+30)%3/3;
    return (1-Math.cos(Math.PI*(phase<.34?phase/.34:(1-phase)/.66)))/3;
   }
   return time=>{
-   const lower=drawBelt(time);
+   const lower=drawBelt(time),cloth=drawCloth(time);
+   for(let y=90;y<390;y++){
+    pixels.data.set(cloth.subarray(y*540*4,(y*540+394)*4),(y*W+331)*4);
+   }
    const b=breath(time),reveal=ease(b*6),h=breath(time-.075),a=2*Math.PI*time/3;
    const l=.032*Math.sin(a-.7)+.009*Math.sin(2*a),r=-.04*Math.sin(a-1.1)-.012*Math.sin(2*a);
    for(let y=90;y<557;y++)for(let x=75;x<725;x++){
@@ -129,7 +165,8 @@
     const alpha=mix(mix(outline[j+3],outline[j+7],fx),mix(outline[j+W*4+3],outline[j+W*4+7],fx),fy)/255;
     for(let c=0;c<3;c++){
      const q=j+c;
-     out[n+c]=mix(mix(src[n+c],plate[n+c],reveal),mix(mix(src[q],src[q+4],fx),mix(src[q+W*4],src[q+W*4+4],fx),fy),alpha);
+     const behind=x>=331&&y<390?out[n+c]:mix(src[n+c],plate[n+c],reveal);
+     out[n+c]=mix(behind,mix(mix(src[q],src[q+4],fx),mix(src[q+W*4],src[q+W*4+4],fx),fy),alpha);
     }
    }
    // Composite both fields along the traced rim, with no rectangular seam.
