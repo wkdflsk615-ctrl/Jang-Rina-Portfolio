@@ -301,8 +301,25 @@ body[data-id="3"] .hero .preview{filter:brightness(.88) saturate(.88)}
 #swordProfile:before{content:'◆';position:absolute;top:-17px;left:25%;width:50%;color:#b4c5d8;font-size:10px;text-align:center;line-height:1px;background:linear-gradient(90deg,transparent,#8297af 43%,transparent 43% 57%,#8297af 57%,transparent)}
 .standard{height:90%}
 .identity{
+ --portrait-x:16%;
  display:flex;flex-direction:column;justify-content:end;align-items:center;min-height:425px;padding-bottom:26px;
- background:linear-gradient(0deg,#04090f,transparent 36%),linear-gradient(90deg,#04090f,transparent 24% 78%,#04090f),url(assets/sword-profile.png) 16% center/cover
+ background:linear-gradient(0deg,#04090f,transparent 36%),linear-gradient(90deg,#04090f,transparent 24% 78%,#04090f),url(assets/sword-profile.png) var(--portrait-x) center/cover
+}
+.identity{position:relative;isolation:isolate;overflow:hidden}
+.identity h3,.identity div:not(.lake-mist){z-index:1;text-shadow:0 1px 6px #020918,0 1px 3px #020918}
+.lake-mist{position:absolute;inset:0;pointer-events:none;mask-image:linear-gradient(90deg,transparent,#000 18% 82%,transparent)}
+.lake-mist i{position:absolute;inset:0;mask:url(assets/lake-mask.png) var(--portrait-x) center/cover}
+.lake-mist i::before,.lake-mist i::after,.lake-mist::after{
+ content:"";position:absolute;left:0;width:200%;top:29%;height:63%;
+ background:url(assets/lake-mist.png) 0 0/50% 100% repeat-x;
+ mask-image:linear-gradient(transparent,#000 49% 65%,transparent);
+ opacity:.75;animation:lakeDrift 43s linear infinite
+}
+.lake-mist i::after{top:46%;height:40%;opacity:.58;animation:lakeDrift 29s -13s linear infinite reverse}
+.lake-mist::after{top:73%;height:31%;opacity:.9;animation:lakeDrift 23s -6s linear infinite}
+@keyframes lakeDrift{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){
+ .lake-mist i::before,.lake-mist i::after,.lake-mist::after{animation-play-state:paused}
 }
 .identity span{display:none}
 .identity h3,.sheet h3{font:500 26px/1.5 'Batang',serif;letter-spacing:4px;margin:0}
@@ -320,11 +337,11 @@ body[data-id="3"] .hero .preview{filter:brightness(.88) saturate(.88)}
 #skillText{margin:12px 0 0;color:#b5c7da;font-size:13px;min-height:3.5em}
 @media(max-width:850px){
  #swordProfile:not([hidden]){grid-template-columns:17% 49% 34%}
- .identity{background-position:center,center,32% center}
+ .identity{--portrait-x:32%}
 }
 @media(max-width:680px){
  #swordProfile:not([hidden]){grid-template-columns:23% 77%}
- .identity{min-height:300px;background-position:center,center,30% center}
+ .identity{min-height:300px;--portrait-x:30%}
  .standard{height:240px}
  .sheet{grid-column:1/-1;display:grid;grid-template-columns:37% 57%;gap:0 6%;padding:14px}
  .sheet h3{grid-column:1/-1;font-size:17px}
@@ -376,6 +393,7 @@ body[data-id="3"] .hero .preview{filter:brightness(.88) saturate(.88)}
 <section id="swordProfile" aria-labelledby="swordName" hidden>
  <div class="standard" aria-hidden="true"></div>
  <div class="identity">
+  <div class="lake-mist" aria-hidden="true"><i></i></div>
   <span>01　 /　 SWORD</span>
   <h3 id="swordName">여검사</h3>
   <div>장검　·　근접 공격형</div>
