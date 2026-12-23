@@ -63,17 +63,20 @@
   const back=mask('M70 120 Q101 111 117 91 Q161 71 201 109 L256 151 Q330 161 344 114 Q419 58 480 95 L540 134 V208 L501 169 Q414 117 375 166 L339 190 256 184 177 112 Q142 100 115 135Z',3,10);
   const front=mask('M19 113 Q50 98 212 184 Q191 98 152 85 Q210 89 253 149 L313 192 422 232 449 275 540 290V365H407L369 301 333 284 285 300 259 256 206 236 160 211 91 169Z',3,10);
   const data=ctx.getImageData(left,0,w,h),dst=data.data,src=dst.slice();
+  const armor=mask('M0 105 L43 137 90 166 Q123 171 154 205 L206 238 262 257 278 291 314 319 334 370 338 400H0Z',3,6);
   const far=new Float32Array(w*h),near=new Float32Array(w*h);
-  for(let y=64;y<h;y++)for(let x=60;x<w;x++){
+  for(let y=64;y<h;y++)for(let x=30;x<w;x++){
    const k=(y*W+x)*4+3,p=y*w+x;
-   const gain=ease((x-60)/445)*ease((h-3-y)/37)*ease((x-y+37)/50);
+   // Let the first fold lift near the tie, then build toward both tips.
+   const reach=.42*ease((x-30)/118)+.58*ease((x-104)/395);
+   const gain=reach*ease((h-3-y)/37)*(1-armor[k]/255);
    near[p]=gain*front[k]/255;
    far[p]=gain*back[k]/255*(1-front[k]/255);
   }
   return t=>{
-   for(let x=60;x<w;x++){
+   for(let x=30;x<w;x++){
     const a=2*Math.PI*t/3-x*.014;
-    const f=7*Math.sin(a)+1.6*Math.sin(2*a+.4),n=5.5*Math.sin(a-1.15)+1.3*Math.cos(2*a);
+    const f=8.6*Math.sin(a)+1.9*Math.sin(2*a+.4),n=7*Math.sin(a-1.15)+1.55*Math.cos(2*a);
     for(let y=64;y<h;y++){
      const p=y*w+x;
      if(!far[p]&&!near[p])continue;
