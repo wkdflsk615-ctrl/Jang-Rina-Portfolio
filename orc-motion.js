@@ -38,8 +38,8 @@
    }
   }
   return t=>{
-   const lift=3*breath(t-.08),lag=3.9*breath(t-.21)-lift;
-   const swing=.95*Math.sin(t*2*Math.PI/3-.9);
+   const lift=5.4*breath(t-.08),lag=8.1*breath(t-.21)-lift;
+   const swing=3.2*Math.sin(t*2*Math.PI/3-.9);
    for(let y=25;y<h-4;y++)for(let x=52;x<582;x++){
     const p=y*w+x;
     if(!belt[p])continue;
@@ -97,7 +97,9 @@
    const trunk=arm*ease((y-97)/108)*(1-fixed[n]/255);
    const shoulder=ease((x-365)/130);
    let dx=trunk*Math.max(-7,Math.min(10,(x-310)*.039));
-   let dy=-trunk*(21+6*shoulder);
+   const chest=ease((y-280)/65)*(1-ease((y-395)/57))*(1-shoulder);
+   const abdomen=ease((y-411)/65)*ease((x-155)/65)*ease((485-x)/70);
+   let dy=-trunk*(21+6*shoulder-2.1*chest+4*abdomen);
    let head=skull[n]/255;
    for(let i=0;i<2;i++){
     const m=tagMasks[i][n]/255,t=tags[i];
@@ -106,7 +108,7 @@
     fields[k+4+i*2]=m*(t.x-x);
    }
    // Ease the abdomen to rest before the belt, including pendant influence.
-   const falloff=ease((waist[x]-y)/84);
+   const falloff=ease((waist[x]-y)/(84-13*abdomen));
    fields[k]=dx*(1-head);fields[k+1]=dy*(1-head);fields[k+2]=head;
    for(let j=0;j<7;j++)fields[k+j]*=falloff;
   }
