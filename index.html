@@ -397,6 +397,17 @@ body[data-id="3"] .hero .preview{filter:brightness(.88) saturate(.88)}
 #spearProfile .skills svg{border-color:#ad8356}
 #spearProfile .skills button:is(:hover,[aria-pressed=true]) svg{background:radial-gradient(#975629,#251305);border-color:#ffdb91;box-shadow:0 0 14px #fca45345}
 @media(max-width:850px){#spearProfile .identity{--portrait-x:25%}}
+#axeProfile:not([hidden]){background:#061c16;color:#f2fae5;border-color:#98c87c66}
+#axeProfile .standard{--cloth:#204831;--ink:#f5d577}
+#axeProfile .identity{
+ background:linear-gradient(0deg,#061c16,transparent 34%),linear-gradient(90deg,#061c16,transparent 10% 82%,#061c16),url(assets/axe-profile.png) 10% center/cover
+}
+@media(max-width:850px){#axeProfile .identity{background-position: center,center,21% center}}
+#axeProfile :is(.identity div,h4,.skill-text){color:#d3e9c5}
+#axeProfile .attributes span{color:#f2d886}
+#axeProfile h4{border-color:#a9d78c66}
+#axeProfile .skills svg{border-color:#799f79;stroke-linejoin:round}
+#axeProfile .skills button:is(:hover,[aria-pressed=true]) svg{background:radial-gradient(#49834c,#09261d);border-color:#ebd58c;box-shadow:0 0 14px #abff7245}
 .work-feature{display:grid;grid-template-columns:2.2fr 1fr;align-items:center;gap:4%;margin-top:32px;scroll-margin-top:28px}
 #workVideo{display:block;width:100%;aspect-ratio:16/9;background:#000;outline:1px solid #ffffff30}
 .work-meta h3{font:500 clamp(26px,3vw,40px)/1.2 Cinzel,serif;margin:10px 0 16px}
@@ -491,6 +502,32 @@ body[data-id="3"] .hero .preview{filter:brightness(.88) saturate(.88)}
    <button aria-pressed="false" data-description="적의 공격을 흘린 직후 창을 내질러 반격한다."><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M31 20Q29 31 17 36Q5 29 5 11L17 5 23 8M12 28 26 14M23 11 36 4 29 17Z"/></svg>역습 관통</button>
   </div>
   <p class="skill-text" aria-live="polite">한 걸음 파고들며 창끝으로 빈틈을 찌른다.</p>
+ </div></div>
+</section>
+<section class="character-profile" id="axeProfile" aria-labelledby="axeName" hidden>
+ <div class="standard" aria-hidden="true"></div>
+ <div class="identity">
+
+  <span>03　 /　 GREATAXE</span>
+  <h3 id="axeName">오크 전사</h3>
+  <div>대형 도끼　·　근접 강타형</div>
+ </div>
+ <div class="sheet"><h3>캐릭터 정보</h3>
+ <div class="attributes">
+  <h4>전투 능력치 <small>MAX 100</small></h4>
+  <div>공격력 <span>98</span></div>
+  <div>방어력 <span>90</span></div>
+  <div>민첩성 <span>43</span></div>
+  <div>체력 <span>96</span></div>
+ </div>
+ <div class="techniques">
+  <h4>도끼 스킬</h4>
+  <div class="skills">
+   <button aria-pressed="true" data-description="도끼로 땅을 내리쳐 앞쪽의 적을 띄운다."><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 5l16 16 3-3L11 2z M16 18l8-8q2 5 10 5Q32 26 21 28q0-7-5-10Z M3 31h11l-3-6 11 9-2-4h17"/></svg>대지 가르기</button>
+   <button aria-pressed="false" data-description="몸을 돌려 도끼날로 주변의 적을 쓸어낸다."><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 22C0 11 25 5 34 14l-2-6m2 6-7 1 M35 18C40 29 15 35 6 26l2 6m-2-6 7-1 M13 24l12-12 3 3-12 12z M19 15q-4 1-7-1 0 5 4 7"/></svg>회전 휩쓸기</button>
+   <button aria-pressed="false" data-description="바위처럼 피부를 굳혀 받는 피해를 줄인다."><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3L34 9 32 23 26 32 20 37 14 32 8 23 6 9Z M20 3v9l-8 6-6-9m28 0-6 9-8-6m-8 6 8 12 8-12M8 23l4-5m20 5-4-5M20 30v7"/></svg>암석 갑옷</button>
+  </div>
+  <p class="skill-text" aria-live="polite">도끼로 땅을 내리쳐 앞쪽의 적을 띄운다.</p>
  </div></div>
 </section>
 <div class="work-feature">
