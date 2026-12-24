@@ -107,7 +107,7 @@ body[data-id="3"] .hero h1{font-size:3.35vw}
 .switcher button[data-n]:before{content:"";display:block;width:10px;height:10px;transform:rotate(45deg);border:1px solid currentColor}
 .switcher button[aria-pressed=true]:before,.switcher button:hover:before{background:var(--tone);box-shadow:0 0 13px var(--tone)}
 .hero .action{position:absolute;right:6vw;top:54%;transform:translateY(-50%);width:21vw;text-shadow:0 2px 8px #0008}
-.action .cta{height:auto;min-height:0;width:100%;padding:2.35vw 0;clip-path:polygon(9% 0,100% 0,91% 100%,0 100%);background:linear-gradient(120deg,var(--tone),color-mix(in srgb,var(--tone) 80%,white));color:var(--base);outline:none;font-size:clamp(18px,1.65vw,32px);flex-direction:row;gap:10px}
+.action .cta{height:auto;min-height:0;width:100%;padding:2.35vw 0;clip-path:polygon(9% 0,100% 0,91% 100%,0 100%);background:linear-gradient(120deg,var(--tone),color-mix(in srgb,var(--tone) 80%,white));color:var(--base);outline:none;font-size:calc(clamp(18px,1.65vw,32px) + 1px);flex-direction:row;gap:10px}
 .action .cta span{color:inherit}
 .action .cta:focus-visible{background:white}
 .action .summary{padding:20px 6% 0}
@@ -266,6 +266,17 @@ body[data-id="3"] .hero .preview{filter:brightness(.88) saturate(.88)}
 <style id="scrollCue">
 @media(max-height:739px){.hero{min-height:600px}}
 .scroll-cue{position:absolute;inset:auto 4vw 0;height:calc(clamp(29px,4svh,42px) + 4px);display:grid;place-items:center;z-index:2}
+.key-guide{position:absolute;left:0;display:flex;align-items:center;gap:16px;color:#ffffffe0;font-size:12px}
+.key-guide span{display:flex;align-items:center;gap:4px;white-space:nowrap}
+.key-guide kbd{font:600 11px/18px sans-serif;text-align:center;width:20px;border:1px solid #ffffff55;border-radius:4px;color:var(--tone);background:#0003}
+@media(max-width:800px){
+ .scroll-cue a{justify-self:end;padding:0}
+ .key-guide{gap:8px;font-size:11px}
+}
+@media(max-width:420px){
+ .key-guide{flex-direction:column;align-items:start;gap:1px;font-size:10px}
+ .key-guide kbd{width:15px;font-size:9px;line-height:12px}
+}
 .scroll-cue::before{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,#ffffff24,#ffffff63 50%,#ffffff24)}
 .scroll-cue a{display:flex;align-items:center;gap:9px;padding-inline:12px;font-size:13px;letter-spacing:.06em;height:100%;color:#ffffffe0}
 .scroll-cue svg{width:clamp(12.6px,1.71svh,16.2px);fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
@@ -414,6 +425,10 @@ body[data-id="3"] .hero .preview{filter:brightness(.88) saturate(.88)}
 
 <div class="summary"><div class="label" id="tag"></div><p id="description"></p></div></div><video class="preview" muted loop playsinline aria-label="프로젝트 미리보기"></video>
 <div class="scroll-cue">
+ <div class="key-guide">
+  <span><kbd>W</kbd><kbd>S</kbd> 위아래 스크롤</span>
+  <span><kbd>A</kbd><kbd>D</kbd> 이전·다음 캐릭터</span>
+ </div>
  <a href="#work" aria-label="상호작용, 아래 작품 목록으로 이동">
   <span>상호작용</span>
   <svg viewBox="0 0 22 34" aria-hidden="true">
@@ -544,6 +559,18 @@ const switches=[...document.querySelectorAll('.switcher button')];
 switches.forEach((b,k)=>b.onclick=()=>{
  const i=k===0?(active+3)%4:k===5?(active+1)%4:k-1;
  show(i);history.replaceState(null,'','#project-'+(i+1));
+});
+document.addEventListener('keydown',e=>{
+ if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey||e.isComposing||modal.open||
+    e.target.isContentEditable||e.target.closest('input,textarea,select,video')) return;
+ if(e.code==='KeyA'||e.code==='KeyD'){
+  e.preventDefault();
+  if(!e.repeat) switches[e.code==='KeyA'?0:5].click();
+ }else if(e.code==='KeyW'||e.code==='KeyS'){
+  e.preventDefault();
+  const distance=e.repeat?24:Math.round(innerHeight*.18);
+  window.scrollBy({top:e.code==='KeyW'?-distance:distance,behavior:reduced||e.repeat?'instant':'smooth'});
+ }
 });
 function show(i){
  switches.slice(1,5).forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
