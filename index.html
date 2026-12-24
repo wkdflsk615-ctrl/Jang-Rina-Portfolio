@@ -399,10 +399,11 @@ body[data-id="3"] .hero .preview{filter:brightness(.88) saturate(.88)}
 @media(max-width:850px){#spearProfile .identity{--portrait-x:25%}}
 #axeProfile:not([hidden]){background:#061c16;color:#f2fae5;border-color:#98c87c66}
 #axeProfile .standard{--cloth:#204831;--ink:#f5d577}
+#axeFog{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--axe-x,10%) center;pointer-events:none;mix-blend-mode:screen}
 #axeProfile .identity{
- background:linear-gradient(0deg,#061c16,transparent 34%),linear-gradient(90deg,#061c16,transparent 10% 82%,#061c16),url(assets/axe-profile.png?v=2) 10% center/cover
+ background:linear-gradient(0deg,#061c16,transparent 34%),linear-gradient(90deg,#061c16,transparent 10% 82%,#061c16),url(assets/axe-profile.png?v=2) var(--axe-x,10%) center/cover
 }
-@media(max-width:850px){#axeProfile .identity{background-position: center,center,21% center}}
+@media(max-width:850px){#axeProfile .identity{--axe-x:21%}}
 #axeProfile :is(.identity div,h4,.skill-text){color:#d3e9c5}
 #axeProfile .attributes span{color:#f2d886}
 #axeProfile h4{border-color:#a9d78c66}
@@ -508,6 +509,7 @@ body[data-id="3"] .hero .preview{filter:brightness(.88) saturate(.88)}
  <div class="standard" aria-hidden="true"></div>
  <div class="identity">
 
+  <canvas id="axeFog" width="836" height="471" aria-hidden="true"></canvas>
   <span>03　 /　 GREATAXE</span>
   <h3 id="axeName">오크 전사</h3>
   <div>대형 도끼　·　근접 강타형</div>
@@ -1189,5 +1191,6 @@ body[data-id="0"] .scene-effect,body[data-id="1"] .scene-effect{display:block}
  sync();
 })();
 </script>
+<script src="axe-fog.js"></script>
 <script src="orc-motion.js"></script>
 </body></html>
