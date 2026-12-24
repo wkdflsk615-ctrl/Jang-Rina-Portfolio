@@ -631,7 +631,7 @@ function show(i){
  storm.hidden=i!==0;
 
  if(i===0&&!reduced)play(storm);else storm.pause();
- $('#category').textContent='0'+(i+1)+'   /   '+category;
+ $('#category').textContent='0'+(i+1)+'   /   '+(i===3?'Empire':category);
  $('#title').innerHTML=i===3?'The Eternal<br>Empire':name;
  $('#tag').textContent=tag;
  const description=$('#description');
