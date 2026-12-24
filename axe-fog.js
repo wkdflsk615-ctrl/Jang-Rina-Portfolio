@@ -21,7 +21,7 @@
    const u=x+.32*noise(x*3,y*3),v=y+.36*noise(y*4,x*4);
    let density=.31;
    for(let f=3;f<=48;f*=2) density+=noise(u*f,v*f)*Math.pow(3/f,.7);
-   data.data.set([106,239,153,255*density*Math.max(0,1-x*x-y*y)**2],4*i);
+   data.data.set([255,255,255,255*density*Math.max(0,1-x*x-y*y)**2],4*i);
   }
   c.putImageData(data,0,0);
   return tile;
@@ -30,12 +30,17 @@
  const mask=canvas.cloneNode();
  const m=mask.getContext('2d');
  m.setTransform(ctx.getTransform());
- m.filter='blur(8px)';
+ m.filter='blur(18px)';
+ m.globalAlpha=.42;
  m.fill(orc);
+ m.globalAlpha=1;
+ m.beginPath();
+ m.ellipse(628,218,123,141,0,0,Math.PI*2);
+ m.fill();
  // Split at the feet, curl around the axe and fist, then disperse at the shoulders.
  const streams=[
-  [[596,943],[373,922],[150,829],[128,644],[174,461],[300,314],[201,190]],
-  [[596,943],[810,855],[977,766],[1080,603],[1100,448],[978,322],[1044,137]]
+  [[596,921],[430,814],[210,763],[265,589],[194,451],[343,323],[201,190]],
+  [[596,921],[746,762],[923,726],[867,571],[1042,450],[910,334],[1044,137]]
  ];
  function render(time){
   ctx.clearRect(0,0,1671,941);
@@ -48,7 +53,7 @@
     ctx.save();
     ctx.translate(x+48*Math.sin(phase),y+32*Math.cos(phase*.81));
     ctx.rotate(Math.sin(phase*.52)+side*1.8);
-    ctx.globalAlpha=.32*Math.sin(Math.PI*t)**.6;
+    ctx.globalAlpha=.27*Math.sin(Math.PI*t)**.6;
     const w=330+120*t+50*Math.cos(phase);
     ctx.drawImage(clouds[i%5],-w/2,-115,w,230);
     ctx.restore();
