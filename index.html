@@ -578,7 +578,7 @@ const works=[
 ['Sword','sword-background',73,'Female Character','Swordplay · Agility','날렵한 칼날과 가벼운 동작 속에 묵직한 힘을 담은 여검사.\n빠르고 유려한 검술마다 강렬한 파워가 느껴집니다.','검을 휘두르는 순간의 자세와 검 끝이 그리는 궤적을 함께 살펴보세요.'],
 ['Spear','spear-background',37,'Male Character','POLEARM ACTION ·\nTHRUST & TIMING','상대의 빈틈을 노리는 창술사.\n찌르기의 타이밍과 창끝에 실리는 힘을 살려 AI 모션 캡처로 직접 제작했습니다.','AI 모션 캡처를 활용해 직접 제작한 창술 액션입니다. 창을 내지르는 순간, 몸의 무게가 앞으로 실리며 어깨와 팔이 뻗어 나가는 움직임에 집중했습니다.'],
 ['Greataxe','greataxe-background',30,'MONSTER CHARACTER','HEAVY AXE · WEIGHT & IMPACT','거대한 도끼를 거침없이 휘두르는 오크 전사.\n온몸의 무게를 실어 내리치는 한 방마다 땅을 울리는 힘이 느껴집니다.','도끼를 쥔 손과 몸통의 움직임을 따라가며 무기의 무게감과 몬스터의 동작을 살펴보세요.'],
-['The Eternal Empire','empire-dome',52,'Environment','EMPIRE ANIMATION ·\nGRAND SCALE','황금빛 노을 아래, 아치교 너머로 거대한 돔을 얹은 제국의 궁전이 모습을 드러냅니다.\n배경작업은 조수아님이 맡아주셨고 애니메이션은 저 포함 두명이 작업을 했습니다.','건축물의 실루엣과 원경의 깊이를 따라 제국의 공간을 둘러보는 환경 애니메이션입니다.']
+['The Eternal Empire','empire-dome',52,'Empire','EMPIRE ANIMATION ·\nGRAND SCALE','황금빛 노을 아래, 아치교 너머로 거대한 돔을 얹은 제국의 궁전이 모습을 드러냅니다.\n배경작업은 조수아님이 맡아주셨고 애니메이션은 저 포함 두명이 작업을 했습니다.','건축물의 실루엣과 원경의 깊이를 따라 제국의 공간을 둘러보는 환경 애니메이션입니다.']
 ];
 const $=s=>document.querySelector(s),preview=$('.preview'),modal=$('dialog'),film=$('dialog video'),storm=$('#storm');
 const still=i=>'assets/'+works[i][1]+'.png'+(i===1?'?v=2':''),movie=i=>i===0?'assets/sword-character-v2.mp4':'assets/project-0'+(i+1)+'.mp4';
@@ -631,7 +631,7 @@ function show(i){
  storm.hidden=i!==0;
 
  if(i===0&&!reduced)play(storm);else storm.pause();
- $('#category').textContent='0'+(i+1)+'   /   '+(i===3?'Empire':category);
+ $('#category').textContent='0'+(i+1)+'   /   '+category;
  $('#title').innerHTML=i===3?'The Eternal<br>Empire':name;
  $('#tag').textContent=tag;
  const description=$('#description');
