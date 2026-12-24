@@ -399,7 +399,7 @@ body[data-id="3"] .hero .preview{filter:brightness(.88) saturate(.88)}
 @media(max-width:850px){#spearProfile .identity{--portrait-x:25%}}
 #axeProfile:not([hidden]){background:#061c16;color:#f2fae5;border-color:#98c87c66}
 #axeProfile .standard{--cloth:#204831;--ink:#f5d577}
-#axeFog{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--axe-x,10%) center;pointer-events:none;mix-blend-mode:screen}
+#axeFog{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--axe-x,10%) center;pointer-events:none;mix-blend-mode:screen;mask-image:linear-gradient(to bottom,#000 64%,#0009 78%,#0002 91%,transparent 100%)}
 #axeProfile .identity{
  background:linear-gradient(0deg,#061c16,transparent 34%),linear-gradient(90deg,#061c16,transparent 10% 82%,#061c16),url(assets/axe-profile.png?v=2) var(--axe-x,10%) center/cover
 }
