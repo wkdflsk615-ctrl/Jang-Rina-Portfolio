@@ -307,7 +307,7 @@ body[data-id="3"] .hero .preview{filter:brightness(.88) saturate(.88)}
  background:linear-gradient(0deg,#04090f,transparent 36%),linear-gradient(90deg,#04090f,transparent 24% 78%,#04090f),url(assets/sword-profile.png) var(--portrait-x) center/cover
 }
 .identity{position:relative;isolation:isolate;overflow:hidden}
-.identity h3,.identity div:not(.lake-mist){z-index:1;text-shadow:0 1px 2px #000,0 0 3px #000,0 0 6px #000,0 2px 10px #000}
+.identity h3,.identity div:not(.lake-mist,.fine-embers){z-index:1;text-shadow:0 1px 2px #000,0 0 3px #000,0 0 6px #000,0 2px 10px #000}
 .lake-mist{position:absolute;inset:0;pointer-events:none;mask-image:linear-gradient(90deg,transparent,#000 18% 82%,transparent)}
 .lake-mist i{position:absolute;inset:0;mask:url(assets/lake-mask.png) var(--portrait-x) center/cover}
 .lake-mist i::before,.lake-mist i::after,.lake-mist::after{
@@ -364,6 +364,14 @@ body[data-id="3"] .hero .preview{filter:brightness(.88) saturate(.88)}
  position:absolute;pointer-events:none;border-radius:50%;background:#fff1b4;
  box-shadow:0 0 3px 1px #ff922e,0 0 9px 2px #ff600088;
  animation:emberFloat ease-in-out infinite;
+}
+#spearProfile .fine-embers{
+ position:absolute;inset:0;pointer-events:none;
+ /* Align the soft face cutout with the 1670 × 941 cover image. */
+ mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1670' height='941'%3E%3CradialGradient id='fade' gradientUnits='userSpaceOnUse' cx='605' cy='272' r='165'%3E%3Cstop offset='.76' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='white'/%3E%3C/radialGradient%3E%3Crect width='1670' height='941' fill='url(%23fade)'/%3E%3C/svg%3E") var(--portrait-x) center/cover no-repeat;
+}
+#spearProfile .fine-embers .ember{
+ background:#ffe4a0;box-shadow:0 0 2px #ffae43,0 0 5px #ff7927;
 }
 @keyframes emberFloat{
  0%{opacity:0;transform:translateY(12px) scale(.4)}
@@ -492,20 +500,25 @@ body[data-id="3"] .hero .preview{filter:brightness(.88) saturate(.88)}
 <dialog aria-labelledby="detailTitle"><div class="line" style="margin:0"><h2 id="detailTitle"></h2><button aria-label="닫기">×</button></div><video controls playsinline></video><p></p></dialog>
 <script>
 const spearPortrait=document.querySelector('#spearProfile .identity');
-for(let i=0;i<36;i++){
+const fineEmbers=document.createElement('div');
+fineEmbers.className='fine-embers';
+fineEmbers.setAttribute('aria-hidden','true');
+spearPortrait.append(fineEmbers);
+for(let i=0;i<80;i++){
+ const fine=i>=36;
  const spark=document.createElement('i');
  spark.className='ember';
  spark.setAttribute('aria-hidden','true');
- const size=1+Math.random()**2*2.4;
+ const size=fine ? 1+Math.random()*.8 : 1+Math.random()**2*2.4;
  const duration=5+Math.random()*6;
  const x=5+Math.random()*90;
  Object.assign(spark.style,{
   width:size+'px',height:size+'px',left:x+'%',
-  bottom:((Math.abs(x-50)<18?27:2)+Math.random()*23)+'%',
+  bottom:(fine ? 29+Math.random()*43 : (Math.abs(x-50)<18?27:2)+Math.random()*23)+'%',
   animationDuration:duration+'s',animationDelay:-Math.random()*duration+'s'
  });
  spark.style.setProperty('--drift',(Math.random()-.5)*42+'px');
- spearPortrait.append(spark);
+ (fine ? fineEmbers : spearPortrait).append(spark);
 }
 const works=[
 ['Sword','sword-background',73,'Female Character','Swordplay · Agility','날렵한 칼날과 가벼운 동작 속에 묵직한 힘을 담은 여검사.\n빠르고 유려한 검술마다 강렬한 파워가 느껴집니다.','검을 휘두르는 순간의 자세와 검 끝이 그리는 궤적을 함께 살펴보세요.'],
@@ -615,6 +628,11 @@ function openAnimation(){
 $('dialog button').onclick=()=>modal.close();
 modal.onclose=()=>{film.pause();if(resume)play(preview);if(!active&&!reduced)play(storm)};
 show(Number(firstProject)-1);
+if(new URLSearchParams(location.search).get("view")==="profile"){
+ window.addEventListener("pageshow",()=>{
+  document.querySelector(".character-profile:not([hidden])")?.scrollIntoView({block:"center",behavior:"instant"});
+ });
+}
 </script>
 
 <script>
