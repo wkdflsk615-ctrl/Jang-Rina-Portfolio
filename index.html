@@ -139,11 +139,12 @@ body[data-id="2"]{--shift:-20vw}
 .art-window{position:absolute;inset:0;z-index:-3}
 @media(min-width:761px){
  /* One screen-space fade after the photo and motion layers are composited. */
- .art-window,.axe-wind{mask-image:linear-gradient(to right,
+ .art-window,.axe-wind{--left-fade:linear-gradient(to right,transparent,black 19%);--right-fade:linear-gradient(to right,
    #000 60%,rgba(0,0,0,.97) 63%,rgba(0,0,0,.86) 66%,
    rgba(0,0,0,.65) 69%,rgba(0,0,0,.36) 72%,
-   rgba(0,0,0,.11) 75%,rgba(0,0,0,.014) 77%,transparent 78%)}
- .art-window #scene,.art-window #storm,.art-window #chestCanvas,.art-window :is(.scene-effect,.spear-motion,.orc-motion){mask-image:linear-gradient(to right,transparent,black 19%)}
+   rgba(0,0,0,.11) 75%,rgba(0,0,0,.014) 77%,transparent 78%);mask-image:var(--right-fade)}
+ .axe-wind{mask-image:var(--left-fade),var(--right-fade);mask-composite:intersect}
+ .art-window #scene,.art-window #storm,.art-window #chestCanvas,.art-window :is(.scene-effect,.spear-motion,.orc-motion){mask-image:var(--left-fade)}
  /* Sword’s layer fade ends offscreen. Keep the same 42% hero shading on both. */
  body[data-id="1"] .art-window :is(#scene,#storm,#chestCanvas,.scene-effect,.spear-motion){mask-image:none}
 }

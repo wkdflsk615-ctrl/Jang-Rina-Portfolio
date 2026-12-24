@@ -99,12 +99,13 @@
  function prepareGale(){
   const ctx=wind.getContext('2d');
   // Control points extend past the viewport so no ribbon stops at the blade.
-  const paths=['M510 -290 C-140 110 -95 798 623 918 Q1250 1045 1980 780',
-   'M-100 -225 C115 735 611 992 1930 760',
-   'M-140 -120 C385 735 640 904 1940 660'];
+  // Sample in reverse: sweep in low, round the blade and exit up-right.
+  const paths=['M780 -275 C-160 190 30 745 623 918 Q1250 1045 1980 780',
+   'M840 -260 C-300 320 410 1025 1930 760',
+   'M880 -240 C-125 360 535 963 1940 660'];
   for(let i=0;i<10;i++){
    const y=95+i*103;
-   paths.push('M-330 '+(y-490)+' Q510 '+(y+65)+' 2010 '+y);
+   paths.push('M810 -310 Q'+(30+i*18)+' '+(y-125)+' 480 '+(y-45)+' Q920 '+(y+50)+' 2010 '+y);
   }
   const curves=paths.map(d=>{
    const path=document.createElementNS('http://www.w3.org/2000/svg','path');
@@ -121,7 +122,7 @@
   const rand=Math.random;
   const streaks=curves.flatMap((curve,k)=>Array.from({length:k>=3?4:k===2?14:22},(_,i)=>({
    curve,ambient:k>=3,phaseOffset:i||k>=3?rand():k/3,period:k>=3?1.3+rand()*.9:i?1.12+rand()*.54:1.24,
-   length:i?40+rand()*192:310,width:i?.6+rand()*3:8,
+   length:i?40+rand()*192:310,width:i?.4+rand()*1.7:4,
    offset:i?(rand()-.5)*158:0,phase:rand()*6,core:i===0&&k<3
   })));
   const particles=Array.from({length:400},(_,i)=>{
@@ -166,20 +167,22 @@
      continue;
     }
     if(s.core){
-     ribbon(s,head,9,'#42ff89',a*.1);
-     ribbon(s,head,4,'#52ff94',a*.24);
-     ribbon(s,head,1.7,'#9cffb3',a*.66);
+     ribbon(s,head,9,'#42ff89',a*.055);
+     ribbon(s,head,4,'#52ff94',a*.14);
+     ribbon(s,head,1.7,'#9cffb3',a*.38);
     }
-    ribbon(s,head,1,s.core?'#ffffff':'#bbffdc',a*(s.core?.86:.45));
+    ribbon(s,head,1,s.core?'#ffffff':'#bbffdc',a*(s.core?.58:.31));
    }
    for(const p of particles){
     const age=(time+p.start)%2.4,u=age/p.life;
     if(u<=0||u>=1)continue;
-    const x=p.x-p.speed*age;
-    const bend=Math.max(0,875-x);
+    const travel=p.x-p.speed*age;
+    const bend=Math.max(0,875-travel);
+    const turn=Math.max(0,550-travel);
+    const x=travel+.001*turn*turn;
     const gravity=p.ambient?55:p.rock?285:120;
     const curve=p.ambient?.00022:.00054;
-    const y=p.y-p.up*age+gravity*age*age-curve*bend*bend;
+    const y=p.y-p.up*age+gravity*age*age-curve*bend*bend-.00062*turn*turn;
     const size=p.size*(p.ambient?.7:1);
     ctx.save();ctx.translate(x,y);
     ctx.globalAlpha=ease(u*7)*ease((1-u)*2.8)*(p.ambient?.7:1);
@@ -191,7 +194,7 @@
      ctx.fillStyle=p.grit?'#c38951':'#886644';ctx.beginPath();ctx.moveTo(-1,-.3);ctx.lineTo(-.05,-.14);ctx.lineTo(.8,-.45);ctx.lineTo(-.2,-.86);ctx.lineTo(-1,-.3);ctx.fill();
      ctx.strokeStyle=p.grit?'#d4a361':'#b1f478';ctx.lineWidth=.1;ctx.beginPath();ctx.moveTo(-1,-.3);ctx.lineTo(-.2,-.86);ctx.lineTo(.8,-.45);ctx.stroke();
     }else{
-     ctx.rotate(Math.atan2(2*gravity*age-p.up-2*curve*bend*p.speed,-p.speed));
+     ctx.rotate(Math.atan2(2*gravity*age-p.up-(2*curve*bend+.00124*turn)*p.speed,p.speed*(.002*turn-1)));
      ctx.scale(size*(p.dust?1.55:6),size*(p.dust?.56:1.6));
      if(p.dust)ctx.globalAlpha*=.18;
      ctx.fillStyle=p.dust?haze:spark;ctx.fillRect(-1,-1,2,2);
