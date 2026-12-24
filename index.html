@@ -333,6 +333,8 @@ body[data-id="3"] .hero .preview{filter:brightness(.88) saturate(.88)}
 .attributes span{color:#c6d6e7;font-weight:bold}
 .skills{display:flex;justify-content:space-between;gap:5px}
 .skills button{font-size:12px;white-space:nowrap}
+/* Reserve the same five Hangul characters and space as the first two spear skills. */
+#swordProfile .skills button:nth-child(-n+2)::after{content:"가나 다라마";display:block;height:0;visibility:hidden}
 .skills svg{display:block;width:46px;margin:4px auto 6px;border:1px solid #8294a8;border-radius:50%;padding:5px;stroke:currentColor;stroke-width:1.6;fill:#ffffff18}
 .skills button:is(:hover,[aria-pressed=true]) svg{color:white;border-color:#ceeaff;background:radial-gradient(#336090,#081727);box-shadow:0 0 14px #78bfff45}
 .skill-text{margin:12px 0 0;color:#b5c7da;font-size:13px;min-height:3.5em}
@@ -358,6 +360,20 @@ body[data-id="3"] .hero .preview{filter:brightness(.88) saturate(.88)}
  background:linear-gradient(0deg,#120e0b,transparent 36%),linear-gradient(90deg,#120e0b,transparent 20% 78%,#120e0b),url(assets/spear-profile.png) var(--portrait-x) center/cover
 }
 #spearProfile :is(.identity div,h4,.attributes span,.skill-text){color:#efd6b4}
+#spearProfile .ember{
+ position:absolute;pointer-events:none;border-radius:50%;background:#fff1b4;
+ box-shadow:0 0 3px 1px #ff922e,0 0 9px 2px #ff600088;
+ animation:emberFloat ease-in-out infinite;
+}
+@keyframes emberFloat{
+ 0%{opacity:0;transform:translateY(12px) scale(.4)}
+ 22%{opacity:.95}
+ 40%{opacity:.48;transform:translate(var(--drift),-16px)}
+ 57%{opacity:1;transform:translate(var(--drift),-12px)}
+ 78%{opacity:.65}
+ 100%{opacity:0;transform:translate(0,-52px) scale(.55)}
+}
+@media(prefers-reduced-motion:reduce){#spearProfile .ember{display:none}}
 #spearProfile h4{border-color:#cea06777}
 #spearProfile .skills svg{border-color:#ad8356}
 #spearProfile .skills button:is(:hover,[aria-pressed=true]) svg{background:radial-gradient(#975629,#251305);border-color:#ffdb91;box-shadow:0 0 14px #fca45345}
@@ -475,6 +491,22 @@ body[data-id="3"] .hero .preview{filter:brightness(.88) saturate(.88)}
 </div></main>
 <dialog aria-labelledby="detailTitle"><div class="line" style="margin:0"><h2 id="detailTitle"></h2><button aria-label="닫기">×</button></div><video controls playsinline></video><p></p></dialog>
 <script>
+const spearPortrait=document.querySelector('#spearProfile .identity');
+for(let i=0;i<36;i++){
+ const spark=document.createElement('i');
+ spark.className='ember';
+ spark.setAttribute('aria-hidden','true');
+ const size=1+Math.random()**2*2.4;
+ const duration=5+Math.random()*6;
+ const x=5+Math.random()*90;
+ Object.assign(spark.style,{
+  width:size+'px',height:size+'px',left:x+'%',
+  bottom:((Math.abs(x-50)<18?27:2)+Math.random()*23)+'%',
+  animationDuration:duration+'s',animationDelay:-Math.random()*duration+'s'
+ });
+ spark.style.setProperty('--drift',(Math.random()-.5)*42+'px');
+ spearPortrait.append(spark);
+}
 const works=[
 ['Sword','sword-background',73,'Female Character','Swordplay · Agility','날렵한 칼날과 가벼운 동작 속에 묵직한 힘을 담은 여검사.\n빠르고 유려한 검술마다 강렬한 파워가 느껴집니다.','검을 휘두르는 순간의 자세와 검 끝이 그리는 궤적을 함께 살펴보세요.'],
 ['Spear','spear-background',37,'Male Character','POLEARM ACTION ·\nTHRUST & TIMING','상대의 빈틈을 노리는 창술사.\n찌르기의 타이밍과 창끝에 실리는 힘을 살려 AI 모션 캡처로 직접 제작했습니다.','AI 모션 캡처를 활용해 직접 제작한 창술 액션입니다. 창을 내지르는 순간, 몸의 무게가 앞으로 실리며 어깨와 팔이 뻗어 나가는 움직임에 집중했습니다.'],
