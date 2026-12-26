@@ -60,7 +60,11 @@ h2{font:500 clamp(25px,3vw,42px) Cinzel,serif}
 .tile{position:relative;isolation:isolate;overflow:hidden;aspect-ratio:3/4;display:flex;align-items:end;justify-content:center;padding-bottom:26px}
 .tile img{z-index:-2;filter:grayscale(.75) brightness(.62);transition:.4s}
 .tile:after{z-index:-1;background:linear-gradient(transparent 35%,#020407ed)}
-.tile:hover img,.tile[aria-pressed=true] img{filter:none;transform:scale(1.055)}
+.tile:hover img,.tile[aria-pressed=true] img{filter:none}
+@media (hover:hover){
+ .tile:hover{transform:scale(1.055);z-index:2}
+ @media (prefers-reduced-motion:no-preference){.tile{transition:transform .4s}}
+}
 .tile[aria-pressed=true]{box-shadow:inset 0 -4px var(--tone)}
 .tile strong{font:600 clamp(15px,1.55vw,24px) Cinzel;display:block}
 .tile .num{display:block;margin-bottom:6px}
