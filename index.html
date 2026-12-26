@@ -306,6 +306,9 @@ body[data-id="3"] .hero .preview{filter:brightness(.88) saturate(.88)}
 .tile:focus-visible{outline:2px solid white;outline-offset:-5px}
 .crest{position:absolute;top:49%;left:0;width:100%;height:22%;fill:currentColor}
 .tile strong,.standard strong{position:absolute;top:75%;left:0;width:100%;font:600 clamp(10px,1.6vw,18px) Cinzel,serif;text-transform:uppercase}
+/* Original card: (660px - three 2px gaps) / 4 by 345px. */
+#work .tile{width:100%;min-width:0;height:auto;aspect-ratio:163.5/345;container-type:inline-size}
+#work .tile strong{font-size:max(10px,11cqw)}
 .character-profile:not([hidden]){
  position:relative;display:grid;grid-template-columns:16% 56% 28%;margin:32px auto 0;
  border-block:1px solid #a5b4c54d;background:#04090f;color:#e5e8ed
