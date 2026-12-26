@@ -308,7 +308,16 @@ body[data-id="3"] .hero .preview{filter:brightness(.88) saturate(.88)}
 .tile strong,.standard strong{position:absolute;top:75%;left:0;width:100%;font:600 clamp(10px,1.6vw,18px) Cinzel,serif;text-transform:uppercase}
 /* Original card: (660px - three 2px gaps) / 4 by 345px. */
 #work .tile{width:100%;min-width:0;height:auto;aspect-ratio:163.5/345;container-type:inline-size}
-#work .tile strong{font-size:max(10px,11cqw)}
+#work .tile strong{top:80%;font-size:max(9px,8.4cqw)}
+#work .tile .crest{top:60%;height:16%}
+#work .tile img{
+ height:var(--zoom);top:calc(-1 * var(--crop));
+ mask-image:linear-gradient(black calc(var(--crop) + 95cqw),transparent calc(var(--crop) + 142cqw));
+}
+.tile:nth-child(1){--zoom:245%;--crop:143.49cqw;--focus:75%}
+.tile:nth-child(2){--zoom:235%;--crop:103.4cqw;--focus:37.5%}
+.tile:nth-child(3){--zoom:260%;--crop:78.07cqw;--focus:68.5%}
+.tile:nth-child(4){--zoom:112%;--crop:0px;--focus:51%}
 .character-profile:not([hidden]){
  position:relative;display:grid;grid-template-columns:16% 56% 28%;margin:32px auto 0;
  border-block:1px solid #a5b4c54d;background:#04090f;color:#e5e8ed
@@ -675,7 +684,7 @@ works.forEach(([name,file,focus],i)=>{
  card.className='tile';
  const cardImage=i===2?'assets/greataxe-orc.png':still(i);
  const cardFocus=[89,20,79,46][i];
- card.innerHTML='<img alt="" src="'+cardImage+'" style="object-position:'+cardFocus+'% center"><svg class="crest" aria-hidden="true" viewBox="0 0 60 60"><path d="'+arms[i]+'"/></svg><strong>'+(i===3?'Empire':name)+'</strong>';
+ card.innerHTML='<img alt="" src="'+cardImage+'" style="object-position:var(--focus,'+cardFocus+'%) center"><svg class="crest" aria-hidden="true" viewBox="0 0 60 60"><path d="'+arms[i]+'"/></svg><strong>'+(i===3?'Empire':name)+'</strong>';
  card.setAttribute('aria-label',name);
  if(profiles[i]) profiles[i].querySelector('.standard').innerHTML=card.innerHTML;
  card.onclick=()=>{
