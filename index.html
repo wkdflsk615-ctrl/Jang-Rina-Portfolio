@@ -207,14 +207,15 @@ body[data-id="3"] .hero .preview{filter:brightness(.88) saturate(.88)}
 }
 </style>
 <style id="verticalAlignment">
-.hero .preview{top:auto;bottom:calc(50% + 9px)}
-.hero .action{top:calc(50% + 9px);bottom:auto;transform:none}
+.hero{--split:min(57%,calc(100% - var(--action-height,180px) - 60px))}
+.hero .preview{top:auto;bottom:calc(100% - var(--split) + 9px)}
+.hero .action{top:calc(var(--split) + 9px);bottom:auto;transform:none}
 @media(min-width:761px){
- .hero .preview{bottom:calc(50% + 9px);max-height:calc(50% - 18px)}
+ .hero .preview{bottom:calc(100% - var(--split) + 9px);max-height:calc(var(--split) - 18px)}
  .hero .copy{top:50%;bottom:auto;transform:translateY(-50%)}
 }
 @media(max-width:760px){
- .hero .preview{top:auto;bottom:calc(50% + 9px);max-height:18%}
+ .hero .preview{top:auto;bottom:calc(100% - var(--split) + 9px);max-height:24%}
  .hero .copy{top:8%;bottom:auto;transform:none}
 }
 </style>
@@ -446,13 +447,13 @@ header nav a{letter-spacing:.13em;border:0;text-shadow:0 1px 3px #000,0 0 8px #0
 @media(min-width:761px){
  .hero{background:radial-gradient(ellipse at 45% 40%,var(--glow),var(--base) 82%)}
  .hero .art-window,.hero .axe-wind{translate:-5vw 0}
- /* Expand from the previous left edge, keeping the bottom inset unchanged. */
+ /* Keep the original preview center as the shared horizontal axis. */
  .hero{
   --original-width:min(32vw,68vh);
   --video-width:min(37vw,79vh);
   --video-left:calc(100% - 21.5vw - var(--original-width)/2);
  }
- .hero .preview{left:var(--video-left);width:var(--video-width);max-width:none;transform:none}
+ .hero .preview{left:calc(var(--video-left) + var(--video-width)/2);width:calc(var(--video-width)*1.14);max-width:none;transform:translateX(-50%)}
  .hero .action{left:calc(var(--video-left) + var(--video-width)/2);right:auto;transform:translateX(-50%)}
 
  .hero:before{background:linear-gradient(90deg,var(--base) -5%,transparent 37% 54%,var(--base) 95%)}
@@ -464,8 +465,8 @@ header nav a{letter-spacing:.13em;border:0;text-shadow:0 1px 3px #000,0 0 8px #0
 @media(min-width:761px) and (max-width:950px){
  .hero{--original-width:min(38vw,68vh);--video-width:min(43vw,79vh);--video-left:calc(100% - 24.5vw - var(--original-width)/2)}
 }
-.hero .action .cta{padding-block:7px;line-height:1.2}
-.hero .action .summary{width:100%;text-align:center;text-wrap:pretty;word-break:keep-all}
+.hero .action .cta{padding-block:11px;line-height:1.2}
+.hero .action .summary{width:100%;text-align:left;text-wrap:pretty;word-break:keep-all}
 @media(max-width:950px){.hero .copy{left:3vw}}
 @media(max-width:760px){
  header nav{gap:6.4vw}
