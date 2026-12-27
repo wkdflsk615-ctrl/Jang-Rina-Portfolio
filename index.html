@@ -442,6 +442,8 @@ body[data-id="3"] .hero .preview{filter:brightness(.88) saturate(.88)}
 <style id="homeAlignment">
 header.wrap{left:4vw;right:4vw;display:grid;grid-template-columns:1fr auto 1fr;align-items:baseline;white-space:nowrap}
 header .brand{justify-self:start}
+.brand-name{position:relative}
+.brand-role{position:absolute;bottom:100%;left:0;font:600 clamp(11px,.9vw,15px)/1 Raj,sans-serif;letter-spacing:.24em;color:var(--tone);text-shadow:0 1px 4px #000}
 header nav{display:flex;width:max-content;align-items:baseline;margin:0;gap:clamp(48px,6.6vw,116px);translate:0 clamp(-8px,calc(6px - .7vw),-2px)}
 header nav a{letter-spacing:.13em;border:0;text-shadow:0 1px 3px #000,0 0 8px #000}
 @media(min-width:761px){
@@ -473,7 +475,7 @@ header nav a{letter-spacing:.13em;border:0;text-shadow:0 1px 3px #000,0 0 8px #0
  .hero .copy{top:76px}
 }
 @media(max-width:620px){
- header.wrap{grid-template-columns:1fr;top:10px}
+ header.wrap{grid-template-columns:1fr;top:19px}
  header nav{justify-self:center;gap:7vw;translate:none}
  header .brand{font-size:17px}
  header nav a{font-size:clamp(11px,3.35vw,13px)}
@@ -486,7 +488,7 @@ header nav a{letter-spacing:.13em;border:0;text-shadow:0 1px 3px #000,0 0 8px #0
 </style>
 </head>
 <body id="top">
-<header class="wrap"><a class="brand" href="#top">JANG RINA</a><nav><a href="#top">Home</a><a href="#work">Work</a><a href="#about">About</a><a href="#contact">Contact</a></nav></header>
+<header class="wrap"><a class="brand" href="#top"><span class="brand-name"><span class="brand-role">ANIMATOR</span> JANG RINA</span></a><nav><a href="#top">Home</a><a href="#work">Work</a><a href="#about">About</a><a href="#contact">Contact</a></nav></header>
 <main>
 <section class="hero">
 <div class="art-window"><img id="scene" alt=""><video id="storm" muted playsinline loop poster="assets/sword-background.png" src="assets/sword-locks-separated.mp4"></video><canvas id="chestCanvas" aria-hidden="true"></canvas></div>
