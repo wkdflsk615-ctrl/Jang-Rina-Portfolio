@@ -73,41 +73,66 @@
     ctx.drawImage(sky.canvas,0,0,1000,210);
   }
   const light = layer(356);
+  // Keep the full disc inside the cover crop, including the hero's 5vw offset.
+  let sunX=420, sunY=44;
+  new ResizeObserver(([entry])=>{
+    const {width,height}=entry.contentRect;
+    if(!width || !height) return;
+    const scale=Math.max(width/1000,height/400);
+    sunX=Math.max(420,(1000-width/scale)*.52 + width*.05/scale + 24);
+    sunY=Math.max(44,(400-height/scale)*.30 + 24);
+  }).observe(ctx.canvas);
   function sunlight(t, ctx) {
     ctx.clearRect(0,0,1000,356);
     ctx.save();
-    ctx.translate(420,36);
+    ctx.translate(sunX,sunY);
     ctx.globalCompositeOperation='lighter';
-    // A brief glint travels across stationary shafts below the sun.
-    const phase = clamp(((t + 4.4) % 6 - 5));
+    // One continuous wash passes over the stationary rays.
+    const phase = clamp((t % 8) / 4.8);
     const flash = sin(PI * phase) ** 2;
-    const glow = ctx.createRadialGradient(0,0,0,0,0,115);
+    const radius = 245;
+    const glow = ctx.createRadialGradient(0,0,0,0,0,radius);
     glow.addColorStop(0,'#fffef2');
-    glow.addColorStop(.07,'#fff3bdd0');
-    glow.addColorStop(.32,'#ffd58a60');
+    glow.addColorStop(.065,'#fff2bced');
+    glow.addColorStop(.16,'#ffde8998');
+    glow.addColorStop(.48,'#ffc46640');
     glow.addColorStop(1,'#ffbd6400');
     ctx.globalAlpha = .68 + .05*sin(t*1.3) + .26*flash;
     ctx.fillStyle = glow;
-    ctx.fillRect(-115,-115,230,230);
+    ctx.fillRect(-radius,-radius,2*radius,2*radius);
 
-    ctx.beginPath();
-    ctx.rect(-240,0,480,260);
-    ctx.clip();
+    const disc = ctx.createRadialGradient(0,0,5,0,0,17);
+    disc.addColorStop(0,'#fffef5');
+    disc.addColorStop(1,'#fff8ca00');
+    ctx.globalAlpha = .65;
+    ctx.fillStyle = disc;
+    ctx.fillRect(-17,-17,34,34);
+
+    ctx.scale(1.9,1.75);
     const shafts = [[-115,80,16],[-76,127,9],[-32,114,19],
                     [8,147,11],[38,105,6],[85,102,18],[125,54,10]];
     for(const [x,y,width] of shafts) {
-      const highlight = Math.exp(-(((x+145-290*phase)/42)**2));
       ctx.save();
       ctx.transform(width,0,x,y,0,0);
-      const beam = ctx.createRadialGradient(0,.35,0,0,.35,.65);
+      const beam = ctx.createRadialGradient(0,.5,0,0,.5,.5);
       beam.addColorStop(0,'#fffadf');
       beam.addColorStop(.4,'#ffe6aa98');
       beam.addColorStop(1,'#ffcf6800');
-      ctx.globalAlpha = .09 + .025*sin(t+x) + .56*flash*highlight;
+      ctx.globalAlpha = .10 + .04*flash;
       ctx.fillStyle = beam;
       ctx.fillRect(-1,0,2,1);
       ctx.restore();
     }
+    // Feather both edges so the light never steps from one ray to the next.
+    const center = -105 + 210*phase;
+    ctx.transform(70,0,center,158,0,0);
+    const wash = ctx.createRadialGradient(0,.46,0,0,.46,.54);
+    wash.addColorStop(0,'#fff9d9');
+    wash.addColorStop(.55,'#ffe9a776');
+    wash.addColorStop(1,'#ffcf6800');
+    ctx.fillStyle = wash;
+    ctx.globalAlpha = .36*flash;
+    ctx.fillRect(-1,0,2,1);
     ctx.restore();
   }
   function flock(t,start,end,y,count,size) {
