@@ -441,7 +441,7 @@ body[data-id="3"] .hero .preview{filter:brightness(.88) saturate(.88)}
 <style id="homeAlignment">
 header.wrap{left:4vw;right:4vw;display:grid;grid-template-columns:1fr auto 1fr;align-items:baseline;white-space:nowrap}
 header .brand{justify-self:start}
-header nav{display:flex;align-items:baseline;margin:0;gap:clamp(38px,5vw,84px)}
+header nav{display:flex;width:max-content;align-items:baseline;margin:0;gap:clamp(38px,5vw,84px);translate:0 clamp(-8px,calc(6px - .7vw),-2px)}
 header nav a{border:0;text-shadow:0 1px 3px #000,0 0 8px #000}
 @media(min-width:761px){
  .hero{background:radial-gradient(ellipse at 45% 40%,var(--glow),var(--base) 82%)}
@@ -458,8 +458,9 @@ header nav a{border:0;text-shadow:0 1px 3px #000,0 0 8px #000}
 }
 @media(max-width:540px){
  header.wrap{grid-template-columns:auto 1fr}
- header nav{justify-self:end}
+ header nav{justify-self:end;gap:clamp(10px,calc(10vw - 23px),24px)}
  header .brand{font-size:clamp(16px,5vw,20px)}
+ header nav a{font-size:clamp(11px,3.35vw,13px)}
 }
 @media(max-width:760px){
  .hero .copy{top:76px}
@@ -470,7 +471,7 @@ header nav a{border:0;text-shadow:0 1px 3px #000,0 0 8px #000}
 </style>
 </head>
 <body id="top">
-<header class="wrap"><a class="brand" href="#top">JANG RINA</a><nav><a href="#top">Home</a><a href="#work">Work</a><a href="#about">About</a></nav></header>
+<header class="wrap"><a class="brand" href="#top">JANG RINA</a><nav><a href="#top">Home</a><a href="#work">Work</a><a href="#about">About</a><a href="#contact">Contact</a></nav></header>
 <main>
 <section class="hero">
 <div class="art-window"><img id="scene" alt=""><video id="storm" muted playsinline loop poster="assets/sword-background.png" src="assets/sword-locks-separated.mp4"></video><canvas id="chestCanvas" aria-hidden="true"></canvas></div>
