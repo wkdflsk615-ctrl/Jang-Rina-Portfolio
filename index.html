@@ -30,8 +30,8 @@ nav,.label,footer,.num{font:600 15px Raj,sans-serif;letter-spacing:.15em;text-tr
 .brand:before{content:"✦";color:var(--tone);margin-right:12px}
 nav a:hover,footer a:hover,.label,.num{color:var(--tone)}
 .hero{height:clamp(520px,74svh,920px);position:relative;isolation:isolate;overflow:hidden}
-.hero #scene,.hero #storm,.hero #chestCanvas,.hero :is(.scene-effect,.spear-motion,.orc-motion),.hero:before,.hero:after,.tile img,.tile:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.hero #scene,.hero #storm,.hero #chestCanvas,.hero :is(.scene-effect,.spear-motion,.orc-motion){z-index:-3;object-position:var(--focus) 27%}
+.hero #scene,.hero #storm,.hero #chestCanvas,.hero :is(.scene-effect,.spear-motion,.orc-motion,.empire-motion),.hero:before,.hero:after,.tile img,.tile:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero #scene,.hero #storm,.hero #chestCanvas,.hero :is(.scene-effect,.spear-motion,.orc-motion,.empire-motion){z-index:-3;object-position:var(--focus) 27%}
 .hero:before,.hero:after,.tile:after{content:"";pointer-events:none}
 .hero:before{z-index:-2;background:linear-gradient(var(--dir,90deg),var(--base),transparent 72%);opacity:.9}
 .hero:after{z-index:-1;background:linear-gradient(to bottom,#03070bd9,transparent 25%,transparent 60%,var(--base) 99%)}
@@ -97,7 +97,7 @@ header .brand{font:600 clamp(20px,1.95vw,36px) Cinzel;letter-spacing:-.03em}
 header nav{margin-top:5vh;display:grid;gap:0;width:clamp(130px,12vw,220px)}
 header nav a{font:700 18px Raj;letter-spacing:.09em;padding:6px 0;border-bottom:1px solid #ffffff42}
 .hero{height:100svh;min-height:660px;background:radial-gradient(ellipse at 50% 40%,var(--glow),var(--base) 82%)}
-.hero #scene,.hero #storm,.hero #chestCanvas,.hero :is(.scene-effect,.spear-motion,.orc-motion){transform:translateX(var(--shift));object-position:var(--focus) 30%;mask-image:linear-gradient(90deg,transparent,#000 19%,#000 82%,transparent)}
+.hero #scene,.hero #storm,.hero #chestCanvas,.hero :is(.scene-effect,.spear-motion,.orc-motion,.empire-motion){transform:translateX(var(--shift));object-position:var(--focus) 30%;mask-image:linear-gradient(90deg,transparent,#000 19%,#000 82%,transparent)}
 .hero:before{opacity:1;background:linear-gradient(90deg,var(--base) 0%,transparent 42% 59%,var(--base) 100%)}
 .hero:after{background:linear-gradient(0deg,var(--base),transparent 26% 86%,#0003)}
 .hero .copy{position:absolute;left:10vw;top:57%;width:29vw;text-align:left;margin:0}
@@ -125,7 +125,7 @@ header.wrap{top:18px;right:5vw;left:5vw;display:flex}
 header nav{display:flex;margin:0;width:auto;gap:14px}
 header nav a{font-size:13px;border:0}
 .hero{min-height:740px;height:100svh}
-.hero #scene,.hero #storm,.hero #chestCanvas,.hero :is(.scene-effect,.spear-motion,.orc-motion){height:65%;transform:none;mask-image:linear-gradient(#000 58%,transparent)}
+.hero #scene,.hero #storm,.hero #chestCanvas,.hero :is(.scene-effect,.spear-motion,.orc-motion,.empire-motion){height:65%;transform:none;mask-image:linear-gradient(#000 58%,transparent)}
 .hero:before{background:linear-gradient(#0007,transparent 20%)}
 .hero .copy{top:auto;bottom:30%;left:6%;width:90%;transform:none}
 .hero h1,body[data-id="2"] .hero h1,body[data-id="3"] .hero h1{font-size:clamp(32px,9vw,56px);margin:6px 0}
@@ -149,7 +149,7 @@ body[data-id="1"] .hero .art-window{translate:0 0}
    rgba(0,0,0,.65) 69%,rgba(0,0,0,.36) 72%,
    rgba(0,0,0,.11) 75%,rgba(0,0,0,.014) 77%,transparent 78%);mask-image:var(--right-fade)}
  .axe-wind{mask-image:var(--left-fade),var(--right-fade);mask-composite:intersect}
- .art-window #scene,.art-window #storm,.art-window #chestCanvas,.art-window :is(.scene-effect,.spear-motion,.orc-motion){mask-image:var(--left-fade)}
+ .art-window #scene,.art-window #storm,.art-window #chestCanvas,.art-window :is(.scene-effect,.spear-motion,.orc-motion,.empire-motion){mask-image:var(--left-fade)}
  /* Sword’s layer fade ends offscreen. Keep the same 42% hero shading on both. */
  body[data-id="1"] .art-window :is(#scene,#storm,#chestCanvas,.scene-effect,.spear-motion){mask-image:none}
 }
@@ -1038,8 +1038,9 @@ if(new URLSearchParams(location.search).get("view")==="profile"){
 <style id="swordRainStyle">
 .axe-wind{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-2}
 @media(max-width:760px){.axe-wind{mask-image:linear-gradient(#0008,black 30% 48%,#0004 63% 68%,#000b 80%)}}
-.orc-motion,.spear-motion{display:none;pointer-events:none}
+.empire-motion,.orc-motion,.spear-motion{display:none;pointer-events:none}
 @media(prefers-reduced-motion:no-preference){
+ body[data-id="3"] .empire-motion{display:block}
  body[data-id="2"] .orc-motion.ready{display:block}
  body[data-id="2"] .art-window:has(.orc-motion.ready) #scene{visibility:hidden}
  body[data-id="1"] .spear-motion.ready{display:block}
@@ -1264,4 +1265,5 @@ body[data-id="0"] .scene-effect,body[data-id="1"] .scene-effect{display:block}
 </script>
 <script src="axe-fog.js?v=2"></script>
 <script src="orc-motion.js"></script>
+<script src="empire-motion.js"></script>
 </body></html>
