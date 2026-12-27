@@ -78,44 +78,36 @@
     ctx.save();
     ctx.translate(420,36);
     ctx.globalCompositeOperation='lighter';
-    ctx.globalAlpha=.85+.07*sin(t*1.4)+.05*sin(t*2.3);
-    const glow=ctx.createRadialGradient(0,0,0,0,0,156);
-    glow.addColorStop(0,'#ffffeaff');
-    glow.addColorStop(.045,'#fffacddd');
-    glow.addColorStop(.18,'#ffda8480');
-    glow.addColorStop(.52,'#ffc36628');
-    glow.addColorStop(1,'#ffb44900');
-    ctx.fillStyle=glow;
-    ctx.fillRect(-156,-156,312,312);
-    const flash = Math.pow(.5+.5*cos(2.25*t+.45*sin(t)),12);
-    const beam = ctx.createLinearGradient(0,0,0,1);
-    beam.addColorStop(0,'#fffce7');
-    beam.addColorStop(.32,'#ffe596ad');
-    beam.addColorStop(1,'#ffcf6800');
-    ctx.fillStyle=beam;
-    // Rotate the shafts as a group, with independent glints on narrow rays.
-    ctx.rotate(t*.21);
-    for(let i=0;i<44;i++) {
-      const fine = i%2===0;
-      const glint = Math.pow(.5+.5*sin(t*3.6+i*7.2),6);
-      const length = (fine?174:235)*(1+.27*sin(i*13.7)+.19*flash);
+    // A brief glint travels across stationary shafts below the sun.
+    const phase = clamp(((t + 4.4) % 6 - 5));
+    const flash = sin(PI * phase) ** 2;
+    const glow = ctx.createRadialGradient(0,0,0,0,0,115);
+    glow.addColorStop(0,'#fffef2');
+    glow.addColorStop(.07,'#fff3bdd0');
+    glow.addColorStop(.32,'#ffd58a60');
+    glow.addColorStop(1,'#ffbd6400');
+    ctx.globalAlpha = .68 + .05*sin(t*1.3) + .26*flash;
+    ctx.fillStyle = glow;
+    ctx.fillRect(-115,-115,230,230);
+
+    ctx.beginPath();
+    ctx.rect(-240,0,480,260);
+    ctx.clip();
+    const shafts = [[-115,80,16],[-76,127,9],[-32,114,19],
+                    [8,147,11],[38,105,6],[85,102,18],[125,54,10]];
+    for(const [x,y,width] of shafts) {
+      const highlight = Math.exp(-(((x+145-290*phase)/42)**2));
       ctx.save();
-      ctx.rotate(i*PI/22+.037*sin(i*7));
-      ctx.scale((fine?1.4:12)*(1+.47*cos(i*9)),length);
-      ctx.beginPath();
-      ctx.moveTo(0,0);
-      ctx.lineTo(-1,1);
-      ctx.lineTo(1,1);
-      ctx.closePath();
-      ctx.globalAlpha= (fine?.46:.14)*(.8+glint+.65*flash);
-      ctx.fill();
+      ctx.transform(width,0,x,y,0,0);
+      const beam = ctx.createRadialGradient(0,.35,0,0,.35,.65);
+      beam.addColorStop(0,'#fffadf');
+      beam.addColorStop(.4,'#ffe6aa98');
+      beam.addColorStop(1,'#ffcf6800');
+      ctx.globalAlpha = .09 + .025*sin(t+x) + .56*flash*highlight;
+      ctx.fillStyle = beam;
+      ctx.fillRect(-1,0,2,1);
       ctx.restore();
     }
-    ctx.fillStyle='#fffdeb';
-    ctx.globalAlpha=.9;
-    ctx.beginPath();
-    ctx.arc(0,0,4+flash*1.6,0,2*PI);
-    ctx.fill();
     ctx.restore();
   }
   function flock(t,start,end,y,count,size) {
