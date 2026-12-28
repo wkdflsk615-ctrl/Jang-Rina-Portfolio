@@ -334,12 +334,12 @@ body[data-id="3"] .hero .preview{filter:brightness(.88) saturate(.88)}
  border-block:1px solid #a5b4c54d;background:#04090f;color:#e5e8ed
 }
 .character-profile:before{content:'◆';position:absolute;top:-17px;left:25%;width:50%;color:#b4c5d8;font-size:10px;text-align:center;line-height:1px;background:linear-gradient(90deg,transparent,#8297af 43%,transparent 43% 57%,#8297af 57%,transparent)}
-.profile-bio{--accent:#abcfee;padding:26px 0 16px clamp(12px,1.8vw,30px);word-break:keep-all}
+.profile-bio{--accent:#abcfee;padding:26px 0 16px clamp(12px,1.8vw,30px);display:grid;grid-template-columns:minmax(0,1fr);align-content:start;text-align:left;word-break:keep-all}
 .profile-bio .crest{position:static;display:block;width:clamp(40px,4.5vw,64px);height:auto;color:var(--accent)}
 #axeProfile .profile-bio .crest{transform-origin:50% 8.23%;transform:scale(1.1)}
 .profile-bio h3{font:500 clamp(18px,1.5vw,24px)/1.4 Batang,serif;margin:10px 0 0}
-.profile-bio dl{margin:16px 0 0;border-top:1px solid color-mix(in srgb,var(--accent) 35%,transparent)}
-.profile-bio dt{color:var(--accent);font-size:12px;margin-top:17px;letter-spacing:.1em}
+.profile-bio dl{display:grid;grid-template-columns:minmax(0,1fr);margin:16px 0 0;border-top:1px solid color-mix(in srgb,var(--accent) 35%,transparent)}
+.profile-bio dt{line-height:1.5;color:var(--accent);font-size:12px;margin-top:17px;letter-spacing:.1em}
 .profile-bio dd{text-wrap:balance;margin:4px 0 0;font-size:clamp(13px,1vw,16px);line-height:1.6}
 .identity{
  --portrait-x:16%;
@@ -611,9 +611,9 @@ header nav a{letter-spacing:.13em;border:0;text-shadow:0 1px 3px #000,0 0 8px #0
 </section>
 <section class="character-profile" id="spearProfile" aria-labelledby="spearName" hidden>
  <div class="profile-bio">
-  <h3 id="spearName">창술사</h3>
+  <h3 id="spearName">미정</h3>
   <dl>
-   <dt>이름</dt><dd>미정</dd>
+   <dt>직업</dt><dd>창술사</dd>
    <dt>주무기</dt><dd>장창</dd>
    <dt>공격 특징</dt><dd>빈틈을 파고드는 돌진 찌르기</dd>
   </dl>
@@ -656,9 +656,9 @@ header nav a{letter-spacing:.13em;border:0;text-shadow:0 1px 3px #000,0 0 8px #0
 </section>
 <section class="character-profile" id="axeProfile" aria-labelledby="axeName" hidden>
  <div class="profile-bio">
-  <h3 id="axeName">오크 전사</h3>
+  <h3 id="axeName">미정</h3>
   <dl>
-   <dt>이름</dt><dd>미정</dd>
+   <dt>직업</dt><dd>오크 전사</dd>
    <dt>주무기</dt><dd>대형 도끼</dd>
    <dt>공격 특징</dt><dd>묵직한 강타와 광역 휩쓸기</dd>
   </dl>
