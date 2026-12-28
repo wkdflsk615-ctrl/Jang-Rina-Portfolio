@@ -336,17 +336,28 @@ body[data-id="3"] .hero .preview{filter:brightness(.88) saturate(.88)}
 .character-profile:before{content:'◆';position:absolute;top:-17px;left:25%;width:50%;color:#b4c5d8;font-size:10px;text-align:center;line-height:1px;background:linear-gradient(90deg,transparent,#8297af 43%,transparent 43% 57%,#8297af 57%,transparent)}
 .profile-bio{--accent:#abcfee;padding:26px 0 16px clamp(12px,1.8vw,30px);display:grid;grid-template-columns:minmax(0,1fr);align-content:start;text-align:left;word-break:keep-all}
 .profile-bio .crest{position:static;display:block;width:clamp(40px,4.5vw,64px);height:auto;color:var(--accent)}
-#axeProfile .profile-bio .crest{transform-origin:50% 8.23%;transform:scale(1.1)}
-.profile-bio h3{font:500 clamp(18px,1.5vw,24px)/1.4 Batang,serif;margin:10px 0 0}
-.profile-bio dl{display:grid;grid-template-columns:minmax(0,1fr);margin:16px 0 0;border-top:1px solid color-mix(in srgb,var(--accent) 35%,transparent)}
+/* Align the visible left edges, accounting for each crest's viewBox padding. */
+#swordProfile .profile-bio .crest{translate:-12.23% 0}
+#spearProfile .profile-bio .crest{translate:-8.82% 0}
+#axeProfile .profile-bio .crest{transform-origin:left 8.23%;transform:scale(1.1);translate:-.22% 0}
+.profile-bio h3{font:500 clamp(18px,1.5vw,24px)/1.4 Batang,serif;margin:16px 0 0}
+.profile-bio dl{display:grid;grid-template-columns:minmax(0,1fr);margin:10px 0 0;border-top:1px solid color-mix(in srgb,var(--accent) 35%,transparent)}
 .profile-bio dt{line-height:1.5;color:var(--accent);font-size:12px;margin-top:17px;letter-spacing:.1em}
+.profile-bio dd+dt{margin-top:22px}
 .profile-bio dd{text-wrap:balance;margin:4px 0 0;font-size:clamp(13px,1vw,16px);line-height:1.6}
 .identity{
  --portrait-x:16%;
  display:flex;flex-direction:column;justify-content:end;align-items:center;min-height:425px;padding-bottom:26px;
  background:linear-gradient(0deg,#04090f,transparent 36%),linear-gradient(90deg,transparent 78%,#04090f),url(assets/sword-profile.png) var(--portrait-x) center/cover no-repeat
 }
-.identity{position:relative;isolation:isolate;overflow:hidden;mask-image:linear-gradient(90deg,transparent max(0px,var(--portrait-x)),#00000014 max(4%,calc(var(--portrait-x) + 2%)),#0006 max(10%,calc(var(--portrait-x) + 6%)),#000c max(16%,calc(var(--portrait-x) + 10%)),#000 23%)}
+.identity{
+ position:relative;isolation:isolate;overflow:hidden;
+ --fade-start:max(0px,var(--portrait-x));
+ mask-image:linear-gradient(90deg,transparent var(--fade-start),
+  #0003 max(3%,calc(var(--fade-start) + 1.5%)),
+  #0009 max(7%,calc(var(--fade-start) + 3%)),
+  #000e max(12%,calc(var(--fade-start) + 5%)),#000 17%);
+}
 .identity h3,.identity div:not(.lake-mist,.fine-embers){z-index:1;text-shadow:0 1px 2px #000,0 0 3px #000,0 0 6px #000,0 2px 10px #000}
 .lake-mist{position:absolute;inset:0;pointer-events:none;mask-image:linear-gradient(90deg,transparent,#000 18% 64%,#000d 72%,#0005 83%,transparent 95%)}
 .lake-mist i{position:absolute;inset:0;mask:url(assets/lake-mask.png) var(--portrait-x) center/cover}
@@ -389,8 +400,10 @@ body[data-id="3"] .hero .preview{filter:brightness(.88) saturate(.88)}
  .character-profile:not([hidden]){grid-template-columns:32% 68%}
  .identity{min-height:300px}
  .profile-bio{padding:14px 0 8px 9px}
- .profile-bio h3{font-size:16px;margin-top:4px}
- .profile-bio dl,.profile-bio dt{margin-top:10px}
+ .profile-bio h3{font-size:16px;margin-top:8px}
+ .profile-bio dl{margin-top:6px}
+ .profile-bio dd+dt{margin-top:14px}
+ .profile-bio dt{margin-top:10px}
  .profile-bio dt{font-size:11px}
  .profile-bio dd{font-size:12px;margin-top:2px}
  .sheet{grid-column:1/-1;display:grid;grid-template-columns:35% 61%;gap:0 4%;padding:10px}
@@ -725,9 +738,9 @@ header nav a{letter-spacing:.13em;border:0;text-shadow:0 1px 3px #000,0 0 8px #0
 <script>
 // Torso axis in source pixels and midpoint between the two gradient stops.
 const portraitAxes = {
- swordProfile:[1672,673,.505],
- spearProfile:[1670,630,.505],
- axeProfile:[1671,630,.525]
+ swordProfile:[1672,673,.475],
+ spearProfile:[1670,630,.475],
+ axeProfile:[1671,630,.495]
 };
 const portraitLayout = new ResizeObserver(entries=>{
  for(const {target} of entries){
