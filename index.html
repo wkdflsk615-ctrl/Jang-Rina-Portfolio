@@ -469,9 +469,12 @@ body[data-id="3"] .hero .preview{filter:brightness(.88) saturate(.88)}
 .work-meta{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;padding:8px 0 12px;text-align:left}
 .work-meta>div{width:100%}
 .work-meta h3{font:500 clamp(26px,3vw,40px)/1.2 Cinzel,serif;margin:-2px 0 15px;text-indent:-.04em}
-.work-meta p{margin:0;font-size:15px;line-height:1.85;color:#ffffffe0}
+.work-meta p{white-space:pre-line;margin:0;font-size:15px;line-height:1.85;color:#ffffffe0}
 #animationView{display:inline-flex;gap:12px;align-items:center;justify-content:center;margin-top:24px;padding:13px 24px;color:var(--tone);border:1px solid currentColor;font-size:15px;font-weight:600}
 @media(min-width:901px){#animationView{font-size:16px;min-width:205px;min-height:60px}#animationView .play-icon{width:32px;height:32px}.work-meta p{font-size:16px;word-break:keep-all}}
+@media(min-width:901px){body[data-id="3"] .work-meta p{font-size:15px;line-height:1.6}}
+@media(min-width:901px) and (max-width:1260px){.work-meta p,body[data-id="3"] .work-meta p{font-size:14px;line-height:1.55}.work-meta h3{font-size:28px}#animationView{margin-top:14px;min-height:50px;padding-block:8px}}
+@media(min-width:901px) and (max-width:1060px){body[data-id="3"] .work-feature{grid-template-columns:1fr;gap:22px}}
 #animationView:hover,#animationView:focus-visible{background:var(--panel)}
 @media(max-width:900px){
  .work-feature{grid-template-columns:1fr;gap:22px;margin-top:28px}
@@ -775,10 +778,10 @@ for(let i=0;i<80;i++){
  (fine ? fineEmbers : spearPortrait).append(spark);
 }
 const works=[
-['Sword','sword-background',73,'Female Character','Swordplay · Agility','날렵한 칼날과 가벼운 동작 속에 묵직한 힘을 담은 여검사.\n빠르고 유려한 검술마다 강렬한 파워가 느껴집니다.','검을 휘두르는 순간의 자세와 검 끝이 그리는 궤적을 함께 살펴보세요.'],
-['Spear','spear-background',37,'Male Character','POLEARM ACTION ·\nTHRUST & TIMING','상대의 빈틈을 노리고 찌르기의 타이밍과 창끝에 힘이 실리는 창술사.\nAI 프로그램 QuickMagic의 모션 캡처를 활용해 직접 제작했습니다.','AI 모션 캡처를 활용해 직접 제작한 창술 액션입니다. 창을 내지르는 순간, 몸의 무게가 앞으로 실리며 어깨와 팔이 뻗어 나가는 움직임에 집중했습니다.'],
-['Greataxe','greataxe-background',30,'MONSTER CHARACTER','HEAVY AXE · WEIGHT & IMPACT','거대한 도끼를 거침없이 휘두르는 오크 전사.\n온몸의 무게를 실어 내리치는 한 방마다 땅을 울리는 힘이 느껴집니다.','도끼를 쥔 손과 몸통의 움직임을 따라가며 무기의 무게감과 몬스터의 동작을 살펴보세요.'],
-['The Eternal Empire','empire-dome',52,'Empire','EMPIRE ANIMATION ·\nGRAND SCALE','다양한 삶이 교차하는 제국의 거리, 그곳의 하루를 담았습니다.\n배경작업은 조수아님이 맡아주셨고 애니메이션은 저 포함 두명이 작업을 했습니다.','건축물의 실루엣과 원경의 깊이를 따라 제국의 공간을 둘러보는 환경 애니메이션입니다.']
+['Sword','sword-background',73,'Female Character','Swordplay · Agility','날렵한 칼날과 가벼운 동작 속에 묵직한 힘을 담은 여검사.\n빠르고 유려한 검술마다 강렬한 파워가 느껴집니다.','날렵한 움직임 속에서도 묵직한 힘이 느껴지도록 제작한 검술 액션입니다. 검을 휘두를 때의 무게중심 이동과 검끝이 그리는 유려한 궤적, 공격 전후의 속도 변화에 집중했습니다.'],
+['Spear','spear-background',37,'Male Character','POLEARM ACTION ·\nTHRUST & TIMING','상대의 빈틈을 노리고 찌르기의 타이밍과 창끝에 힘이 실리는 창술사.\nAI 프로그램 QuickMagic의 모션 캡처를 활용해 직접 제작했습니다.','AI 프로그램 QuickMagic의 모션 캡처를 활용해 직접 제작한 창술 액션입니다. 상대의 빈틈을 노리며 창을 내지르는 순간, 몸의 무게가 앞으로 실리고 어깨와 팔을 거쳐 창끝까지 힘이 전달되는 움직임을 표현했습니다.'],
+['Greataxe','greataxe-background',30,'MONSTER CHARACTER','HEAVY AXE · WEIGHT & IMPACT','거대한 도끼를 거침없이 휘두르는 오크 전사.\n온몸의 무게를 실어 내리치는 한 방마다 땅을 울리는 힘이 느껴집니다.','거대한 체구와 대형 도끼의 무게감을 살린 몬스터 액션입니다. 공격을 준비하는 순간부터 온몸의 회전을 이용해 도끼를 휘두르고, 공격 이후에도 관성에 따라 몸이 움직이는 과정까지 자연스럽게 표현하는 데 집중했습니다.'],
+['The Eternal Empire','empire-dome',52,'Empire','EMPIRE ANIMATION ·\nGRAND SCALE','다양한 삶이 교차하는 제국의 거리, 그곳의 하루를 담았습니다.\n배경작업은 조수아님이 맡아주셨고 애니메이션은 저 포함 두명이 작업을 했습니다.','다양한 삶이 교차하는 제국의 거리에서 펼쳐지는 하루를 담았습니다. 저마다의 일상을 보내는 사람들과 성문 밖으로 끌려가는 몬스터의 모습을 통해 제국의 분위기와 세계관을 표현했습니다.\n\n배경 작업은 조수아 님이 맡아주셨으며, 애니메이션은 저를 포함한 두 명이 함께 제작했습니다.']
 ];
 const $=s=>document.querySelector(s),preview=$('.preview'),modal=$('dialog'),film=$('dialog video'),storm=$('#storm');
 const still=i=>'assets/'+works[i][1]+'.png'+(i===1||i===2?'?v=2':''),movie=i=>i===0?'assets/sword-character-v2.mp4':'assets/project-0'+(i+1)+'.mp4';
