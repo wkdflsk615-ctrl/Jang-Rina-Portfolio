@@ -16,7 +16,7 @@
   photo.after(ctx.canvas);
   const {sin, cos, PI} = Math;
   const clamp = v => Math.min(1, Math.max(0, v));
-  let sky, mask, cloudsOnly, leaves, canopy, mist;
+  let sky, mask, cloudsOnly, foliage, mist;
   function prepare() {
     sky = layer(210);
     mask = layer(210);
@@ -38,27 +38,29 @@
     cloudsOnly.globalCompositeOperation = 'destination-in';
     cloudsOnly.drawImage(mask.canvas,0,0,1000,210);
     // Small independent crowns and trailing vines. Exclude warm masonry by hue.
-    leaves = layer(400);
+    const leaves = layer(400);
     leaves.drawImage(photo, 0, 0, 1000, 400);
-    const pixels = leaves.getImageData(0, 0, 2000, 800);
-    const data = pixels.data;
     const patches = [[190,230,21,20],[273,219,12,15],[307,240,22,16],
       [391,221,34,11],[415,222,16,14],[507,191,10,12],[539,232,34,12],
-      [392,263,17,9],[337,283,19,17],[225,288,27,20],[459,360,19,23],[496,349,17,18],
+      [392,263,17,9],[337,283,19,17],[225,288,27,20],[456,360,15,23],[501,349,15,18],
       [760,374,30,29],[843,349,22,21],[170,370,17,22],[207,372,20,14],[55,291,33,48],[91,270,13,19]];
-    for(let i=0;i<data.length;i+=4) {
-      const x=i/4%2000/2, y=Math.floor(i/8000)/2;
-      const green=clamp((data[i+1]-data[i]*.94)/4)*clamp((data[i+1]-data[i+2]-5)/8);
-      let alpha=0;
-      if(green && y>175) for(const [cx,cy,w,h] of patches) {
-        if(Math.abs(x-cx)>w || Math.abs(y-cy)>h) continue;
-        const d=((x-cx)/w)**2+((y-cy)/h)**2;
-        alpha=Math.max(alpha,clamp((1-d)*3));
+    // Extract only foliage pixels. Never sample the architecture during motion.
+    foliage=patches.map(([x,y,w,h])=>{
+      const sprite=document.createElement('canvas');
+      sprite.width=4*w;
+      sprite.height=4*h;
+      const brush=sprite.getContext('2d');
+      const crop=leaves.getImageData(2*(x-w),2*(y-h),sprite.width,sprite.height);
+      const rgba=crop.data;
+      for(let i=0;i<rgba.length;i+=4){
+        const u=(i/4%sprite.width)/(2*w)-1;
+        const v=Math.floor(i/4/sprite.width)/(2*h)-1;
+        const green=clamp((rgba[i+1]-.91*rgba[i])/4)*clamp((rgba[i+1]-rgba[i+2]-4)/8);
+        rgba[i+3]=255*green*clamp((1-u*u-v*v)*4);
       }
-      data[i+3]=255*green*alpha;
-    }
-    leaves.putImageData(pixels,0,0);
-    canopy=layer(400);
+      brush.putImageData(crop,0,0);
+      return {sprite,x,y,w,h};
+    });
     // A seamless strip of lit mist, independent of the mountain silhouettes.
     mist=layer(80);
     for(let i=0;i<120;i++){
@@ -230,16 +232,17 @@
     ctx.globalCompositeOperation='source-over';
     flock(time+9,178,456,62,5,1);
     flock(time*.78+6,807,582,76,4,.78);
-    canopy.clearRect(0,0,1000,400);
-    for(let y=176;y<400;y+=2) {
-      const sway=(1.55+.42*sin(time*1.4))*sin(time*2.7+y*.065)+.48*sin(time*4.6+y*.11);
-      canopy.drawImage(leaves.canvas,0,y*2,2000,4,sway,y,1000,2);
+    // Anchor each crown at its base and let gusts travel across the hillside.
+    for(const {sprite,x,y,w,h} of foliage){
+      const phase=time*2.35-x*.025+y*.014;
+      const gust=.82+.18*sin(time*1.3-x*.012);
+      const tip=Math.min(3.6,w*.19)*gust*(sin(phase)+.22*sin(phase*2.4+y));
+      ctx.save();
+      ctx.translate(x,y+h);
+      ctx.transform(1,.012*sin(phase+.7),-tip/(2*h),1,0,0);
+      ctx.drawImage(sprite,-w,-2*h,2*w,2*h);
+      ctx.restore();
     }
-    // Clip again after displacement to protect the walls bordering the trees.
-    canopy.globalCompositeOperation='destination-in';
-    canopy.drawImage(leaves.canvas,0,0,1000,400);
-    canopy.globalCompositeOperation='source-over';
-    ctx.drawImage(canopy.canvas,0,0,1000,400);
   }
   function sync() {
     cancelAnimationFrame(frame);
