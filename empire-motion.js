@@ -120,7 +120,7 @@
       ctx.fillStyle='#ffb133';
       ctx.beginPath();
       ctx.moveTo(0,0);
-      ctx.quadraticCurveTo(-2,-1,1.2*sin(phase*.7),-3.5-flicker);
+      ctx.quadraticCurveTo(-2,-1,1.55*sin(phase*.7),-3.5-1.2*flicker);
       ctx.quadraticCurveTo(1.8,-1,0,0);
       ctx.fill();
       ctx.fillStyle='#fff3ae';
