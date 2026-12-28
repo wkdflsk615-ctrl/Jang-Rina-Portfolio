@@ -741,7 +741,7 @@ body[data-id="3"] #title{left:-.042em;text-indent:.028em}
  </div></div>
 </section>
 <div class="work-feature">
- <video id="workVideo" muted controls playsinline preload="none" aria-labelledby="workTitle"></video>
+ <video id="workVideo" muted loop tabindex="0" playsinline preload="none" aria-labelledby="workTitle"></video>
  <div class="work-meta">
   <div aria-live="polite">
    <div class="label" id="workCategory"></div>
@@ -812,6 +812,26 @@ const $=s=>document.querySelector(s),preview=$('.preview'),modal=$('dialog'),fil
 const still=i=>'assets/'+works[i][1]+'.png'+(i===1||i===2?'?v=2':''),movie=i=>i===0?'assets/sword-character-v2.mp4':'assets/project-0'+(i+1)+'.mp4';
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const workVideo=$('#workVideo');
+let controlsTimer;
+function hideWorkControls(){
+ clearTimeout(controlsTimer);
+ workVideo.controls=false;
+}
+function showWorkControls(){
+ clearTimeout(controlsTimer);
+ workVideo.controls=true;
+ controlsTimer=setTimeout(hideWorkControls,2000);
+}
+for(const event of ['pointerenter','pointermove','pointerdown','pointerup','keydown']){
+ workVideo.addEventListener(event,showWorkControls);
+}
+workVideo.addEventListener('pointerleave',event=>{
+ if(event.pointerType==='mouse')hideWorkControls();
+});
+workVideo.addEventListener('focus',()=>{
+ if(workVideo.matches(':focus-visible'))showWorkControls();
+});
+workVideo.addEventListener('blur',hideWorkControls);
 new IntersectionObserver(([entry])=>{
  if(entry.isIntersecting)workVideo.preload='metadata';
 },{rootMargin:'60px'}).observe(workVideo);
@@ -829,6 +849,7 @@ new IntersectionObserver(entries=>{
   if(workVisible)startWorkVideo();
   else{
    resumeWork=false;
+   hideWorkControls();
    workVideo.pause();
    workVideo.currentTime=0;
   }
