@@ -75,11 +75,14 @@ footer{padding:30px 0 50px;font-size:13px}
 dialog{width:min(940px,95%);padding:24px;color:white;background:var(--panel);border:1px solid var(--glow)}
 dialog::backdrop{background:#020408df}
 dialog video{width:100%;max-height:62svh;display:block;margin-top:16px;background:#000}
-dialog .line button{font-size:30px;padding:0 10px}
+.dialog-close{position:absolute;top:8px;right:12px;display:flex;align-items:center;gap:9px;padding:0 10px;height:40px;background:var(--panel);font:30px/1 sans-serif}
+.dialog-close small{font-size:12px;color:var(--tone)}
+.dialog-close:hover{color:var(--tone)}
+@media(max-width:680px){dialog .line{padding-top:32px}.dialog-close{top:4px;right:6px}}
 dialog.has-clips{width:min(1110px,95%)}
 .has-clips .animation-player{display:grid;grid-template-columns:minmax(0,1fr) 152px;gap:18px;margin-top:16px}
-.has-clips video{margin:0;aspect-ratio:16/9;align-self:center}
-#motionChoices:not([hidden]){display:grid;gap:8px;align-content:center}
+.has-clips video{margin:0;aspect-ratio:16/9;align-self:start}
+#motionChoices:not([hidden]){display:grid;gap:8px;align-content:start}
 #motionChoices button{display:flex;align-items:center;justify-content:space-between;padding:0 13px;min-height:44px;font:600 15px/1.2 sans-serif;border:1px solid #ffffff26;background:#0003;color:#ddd}
 #motionChoices small{font-size:11px;font-weight:400;color:#b7bec4}
 #motionChoices button:disabled{cursor:default;color:#c3cbd1}
@@ -759,7 +762,7 @@ body[data-id="3"] #title{left:-.042em;text-indent:.028em}
 
 <section class="info" id="contact"><h2>Email</h2><a style="font:500 clamp(20px,2.4vw,34px) Raj;color:var(--tone)" href="mailto:wkdflsk1005@gmail.com">wkdflsk1005@gmail.com</a></section><footer><span>Jang Rina · Seoul, Korea</span><a href="#top">Back to top ↑</a></footer>
 </div></main>
-<dialog aria-labelledby="detailTitle"><div class="line" style="margin:0"><h2 id="detailTitle"></h2><button aria-label="닫기">×</button></div><div class="animation-player">
+<dialog aria-labelledby="detailTitle"><div class="line" style="margin:0"><h2 id="detailTitle"></h2></div><button class="dialog-close" aria-keyshortcuts="Escape"><small>Esc로 닫기</small><span aria-hidden="true">×</span></button><div class="animation-player">
  <video controls playsinline></video>
  <div id="motionChoices" role="group" aria-label="동작별 영상" hidden></div>
 </div><p></p></dialog>
