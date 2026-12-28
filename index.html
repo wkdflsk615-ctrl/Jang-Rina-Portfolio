@@ -374,7 +374,7 @@ body[data-id="3"] .hero .preview{filter:brightness(.88) saturate(.88)}
 /* Reserve the same five Hangul characters and space as the first two spear skills. */
 #swordProfile .skills button:nth-child(-n+2)::after{content:"가나 다라마";display:block;height:0;visibility:hidden}
 .skills svg{display:block;width:46px;margin:4px auto 6px;border:1px solid #8294a8;border-radius:50%;padding:5px;stroke:currentColor;stroke-width:1.6;fill:#ffffff18}
-#swordProfile .skills svg{padding:2px;fill:currentColor;stroke:none}
+:is(#swordProfile,#spearProfile) .skills svg{padding:2px;fill:currentColor;stroke:none}
 .skills button:is(:hover,[aria-pressed=true]) svg{color:white;border-color:#ceeaff;background:radial-gradient(#336090,#081727);box-shadow:0 0 14px #78bfff45}
 .skill-text{margin:12px 0 0;color:#b5c7da;font-size:13px;min-height:3.5em}
 @media(max-width:850px){
@@ -609,9 +609,25 @@ header nav a{letter-spacing:.13em;border:0;text-shadow:0 1px 3px #000,0 0 8px #0
  <div class="techniques">
   <h4>창술 스킬</h4>
   <div class="skills">
-   <button aria-pressed="true" data-description="한 걸음 파고들며 창끝으로 빈틈을 찌른다."><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 36 24 16M20 13 36 4 27 20 20 13ZM5 18 16 13M4 26 14 21M18 35 26 25"/></svg>섬광 찌르기</button>
-   <button aria-pressed="false" data-description="창을 크게 휘둘러 다가오는 적을 밀어낸다."><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 36V13M16 14 20 3 24 14ZM27 16C43 19 35 29 12 28L15 32 4 27 14 22 12 25C29 25 37 20 27 16Z"/></svg>회전 휩쓸기</button>
-   <button aria-pressed="false" data-description="적의 공격을 흘린 직후 창을 내질러 반격한다."><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M31 20Q29 31 17 36Q5 29 5 11L17 5 23 8M12 28 26 14M23 11 36 4 29 17Z"/></svg>역습 관통</button>
+   <button aria-pressed="true" data-description="한 걸음 파고들며 창끝으로 빈틈을 찌른다."><svg viewBox="-7 -9 144 144" aria-hidden="true">
+     <path opacity=".46" d="M17 19L108 12 48 24 65 36 35 24ZM14 78L62 32 78 36ZM51 114L94 46 104 87 113 28 104 114 91 66Z"/>
+     <path d="M12 103L77 37 84 42 23 100ZM29 112L81 49 35 110ZM80 34L86 30 94 38 89 45ZM67 27L115 12 101 61 96 42 99 38 88 27 83 31Z"/>
+     <path fill="#191614" d="M91 23L111 16 106 27 101 26 107 20 98 25ZM91 28L108 30 106 36ZM96 34L105 39 102 45Z"/>
+    </svg>섬광 찌르기</button>
+   <button aria-pressed="false" data-description="창을 크게 휘둘러 다가오는 적을 밀어낸다."><svg viewBox="-2 -3 144 144" aria-hidden="true">
+     <path opacity=".5" d="M82 115C17 107 8 3 80 27C24 25 46 101 82 105ZM89 115Q132 109 111 62Q118 98 91 105ZM30 82Q7 114 56 118L61 112Q26 111 30 82Z"/>
+     <path d="M18 124L26 108 33 115ZM31 100L39 91 48 99 39 108ZM42 37L62 33 60 40 47 47 59 45 58 55 42 50ZM76 33L122 16 103 77 94 71 104 41 88 60 82 48 115 22 79 43Z"/>
+     <g stroke="#191614" stroke-width="3" stroke-linejoin="round">
+      <path d="M48 76L63 62 77 76 62 91Q52 87 48 76ZM65 31L73 31Q76 69 105 80L103 89Q75 86 60 65Z"/>
+      <path d="M70 73L99 93 86 118Z"/>
+      <path fill="none" d="M69 32Q64 69 98 83M53 71Q56 81 68 85M58 66Q61 76 73 80"/>
+     </g>
+    </svg>회전 휩쓸기</button>
+   <button aria-pressed="false" data-description="적의 공격을 흘린 직후 창을 내질러 반격한다."><svg viewBox="-4 -3 144 144" aria-hidden="true">
+     <path opacity=".5" d="M59 111L77 73 68 49 77 46 75 18 85 50 76 55 85 63 96 47 94 55 124 18 113 42 104 49 94 73 107 65 125 61 110 72 103 85 91 82Z"/>
+     <path d="M24 32L39 19 48 21 48 25Q62 16 59 44L53 45 54 30 48 28 44 36 49 46 40 53 37 70 52 51 45 63 50 68 36 86 29 88 32 78 23 83 34 69 21 65 19 51 26 55 24 46 31 49 37 42ZM56 46L71 76 57 108 60 70 48 57ZM30 116L52 107 58 83 56 116 89 91 107 99 118 114 76 119 98 104 58 121Z"/>
+     <path fill="#191614" d="M25 56L32 58 29 63Z"/>
+    </svg>역습 관통</button>
   </div>
   <p class="skill-text" aria-live="polite">한 걸음 파고들며 창끝으로 빈틈을 찌른다.</p>
  </div></div>
