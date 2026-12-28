@@ -300,7 +300,7 @@ body[data-id="3"] .hero .preview{filter:brightness(.88) saturate(.88)}
 <style>
 #work{scroll-margin-top:clamp(32px,5vh,48px)}
 #work .grid{width:100%;grid-template-columns:repeat(4,1fr);gap:2px}
-.tile,.standard{
+.tile{
  --cloth:#b3c6da;--ink:#101e30;position:relative;isolation:isolate;overflow:hidden;
  clip-path:polygon(0 0,100% 0,100% 86%,50% 100%,0 86%);
  background:linear-gradient(90deg,#0003,transparent 44%,#0004),var(--cloth);color:var(--ink);
@@ -309,13 +309,13 @@ body[data-id="3"] .hero .preview{filter:brightness(.88) saturate(.88)}
 .tile:nth-child(2){--cloth:#603923;--ink:#ffda8a}
 .tile:nth-child(3){--cloth:#173634;--ink:#aad1a5}
 .tile:nth-child(4){--cloth:#471d28;--ink:#e6bf87}
-.tile img,.standard img{position:absolute;inset:0;width:100%;height:61%;object-fit:cover;mask-image:linear-gradient(black 46%,transparent);z-index:-1}
+.tile img{position:absolute;inset:0;width:100%;height:61%;object-fit:cover;mask-image:linear-gradient(black 46%,transparent);z-index:-1}
 .tile:after{background:linear-gradient(90deg,#0004,transparent 15%,transparent 85%,#0004);box-shadow:inset 0 1px #fff6}
 .tile:not([aria-pressed=true]):not(:hover){filter:brightness(.74)}
 .tile:focus-visible,.tile[aria-pressed=true]{box-shadow:inset 0 3px #ffefc6}
 .tile:focus-visible{outline:2px solid white;outline-offset:-5px}
 .crest{position:absolute;top:49%;left:0;width:100%;height:22%;fill:currentColor}
-.tile strong,.standard strong{position:absolute;top:75%;left:0;width:100%;font:600 clamp(10px,1.6vw,18px) Cinzel,serif;text-transform:uppercase}
+.tile strong{position:absolute;top:75%;left:0;width:100%;font:600 clamp(10px,1.6vw,18px) Cinzel,serif;text-transform:uppercase}
 /* Original card: (660px - three 2px gaps) / 4 by 345px. */
 #work .tile{width:100%;min-width:0;height:auto;aspect-ratio:163.5/345;container-type:inline-size}
 #work .tile strong{top:80%;font-size:max(9px,8.4cqw)}
@@ -333,7 +333,12 @@ body[data-id="3"] .hero .preview{filter:brightness(.88) saturate(.88)}
  border-block:1px solid #a5b4c54d;background:#04090f;color:#e5e8ed
 }
 .character-profile:before{content:'◆';position:absolute;top:-17px;left:25%;width:50%;color:#b4c5d8;font-size:10px;text-align:center;line-height:1px;background:linear-gradient(90deg,transparent,#8297af 43%,transparent 43% 57%,#8297af 57%,transparent)}
-.standard{height:90%}
+.profile-bio{--accent:#abcfee;padding:26px 0 16px clamp(12px,1.8vw,30px);word-break:keep-all}
+.profile-bio .crest{position:static;display:block;width:clamp(40px,4.5vw,64px);height:auto;color:var(--accent)}
+.profile-bio h3{font:500 clamp(18px,1.5vw,24px)/1.4 Batang,serif;margin:10px 0 0}
+.profile-bio dl{margin:16px 0 0;border-top:1px solid color-mix(in srgb,var(--accent) 35%,transparent)}
+.profile-bio dt{color:var(--accent);font-size:12px;margin-top:17px;letter-spacing:.1em}
+.profile-bio dd{text-wrap:balance;margin:4px 0 0;font-size:clamp(13px,1vw,16px);line-height:1.6}
 .identity{
  --portrait-x:16%;
  display:flex;flex-direction:column;justify-content:end;align-items:center;min-height:425px;padding-bottom:26px;
@@ -376,9 +381,13 @@ body[data-id="3"] .hero .preview{filter:brightness(.88) saturate(.88)}
  .identity{--portrait-x:32%}
 }
 @media(max-width:680px){
- .character-profile:not([hidden]){grid-template-columns:23% 77%}
+ .character-profile:not([hidden]){grid-template-columns:32% 68%}
  .identity{min-height:300px;--portrait-x:30%}
- .standard{height:240px}
+ .profile-bio{padding:14px 0 8px 9px}
+ .profile-bio h3{font-size:16px;margin-top:4px}
+ .profile-bio dl,.profile-bio dt{margin-top:10px}
+ .profile-bio dt{font-size:11px}
+ .profile-bio dd{font-size:12px;margin-top:2px}
  .sheet{grid-column:1/-1;display:grid;grid-template-columns:37% 57%;gap:0 6%;padding:14px}
  .sheet h3{grid-column:1/-1;font-size:17px}
  .sheet small{display:none}
@@ -387,7 +396,7 @@ body[data-id="3"] .hero .preview{filter:brightness(.88) saturate(.88)}
  .sheet h4{margin-top:10px}
 }
 #spearProfile:not([hidden]){background:#120e0b;color:#ffefd8;border-color:#d6a77066}
-#spearProfile .standard{--cloth:#603923;--ink:#ffda8a}
+#spearProfile .profile-bio{--accent:#ffda8a}
 #spearProfile .identity{
  --portrait-x:8%;
  background:linear-gradient(0deg,#120e0b,transparent 36%),linear-gradient(90deg,#120e0b,transparent 20% 78%,#120e0b),url(assets/spear-profile.png) var(--portrait-x) center/cover
@@ -420,7 +429,7 @@ body[data-id="3"] .hero .preview{filter:brightness(.88) saturate(.88)}
 #spearProfile .skills button:is(:hover,[aria-pressed=true]) svg{background:radial-gradient(#975629,#251305);border-color:#ffdb91;box-shadow:0 0 14px #fca45345}
 @media(max-width:850px){#spearProfile .identity{--portrait-x:25%}}
 #axeProfile:not([hidden]){background:#061c16;color:#f2fae5;border-color:#98c87c66}
-#axeProfile .standard{--cloth:#204831;--ink:#f5d577}
+#axeProfile .profile-bio{--accent:#b5dc9b}
 #axeFog{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--axe-x,10%) center;pointer-events:none;mix-blend-mode:screen;mask-image:linear-gradient(to bottom,#000 64%,#0009 78%,#0002 91%,transparent 100%)}
 #axeProfile .identity{
  background:linear-gradient(0deg,#061c16,transparent 34%),linear-gradient(90deg,#061c16,transparent 10% 82%,#061c16),url(assets/axe-profile.png?v=2) var(--axe-x,10%) center/cover
@@ -525,12 +534,16 @@ header nav a{letter-spacing:.13em;border:0;text-shadow:0 1px 3px #000,0 0 8px #0
 <section id="work"><div class="line"><h2 id="workHeading" tabindex="-1">Selected Works</h2></div>
 <div class="grid"></div>
 <section class="character-profile" id="swordProfile" aria-labelledby="swordName" hidden>
- <div class="standard" aria-hidden="true"></div>
+ <div class="profile-bio">
+  <h3 id="swordName">여검사</h3>
+  <dl>
+   <dt>이름</dt><dd>미정</dd>
+   <dt>주무기</dt><dd>장검</dd>
+   <dt>공격 특징</dt><dd>빠른 근접 연속 베기</dd>
+  </dl>
+ </div>
  <div class="identity">
   <div class="lake-mist" aria-hidden="true"><i></i></div>
-  <span>01　 /　 SWORD</span>
-  <h3 id="swordName">여검사</h3>
-  <div>장검　·　근접 공격형</div>
  </div>
  <div class="sheet"><h3>캐릭터 정보</h3>
  <div class="attributes">
@@ -551,12 +564,15 @@ header nav a{letter-spacing:.13em;border:0;text-shadow:0 1px 3px #000,0 0 8px #0
  </div></div>
 </section>
 <section class="character-profile" id="spearProfile" aria-labelledby="spearName" hidden>
- <div class="standard" aria-hidden="true"></div>
- <div class="identity">
-
-  <span>02　 /　 SPEAR</span>
+ <div class="profile-bio">
   <h3 id="spearName">창술사</h3>
-  <div>장창　·　중거리 돌격형</div>
+  <dl>
+   <dt>이름</dt><dd>미정</dd>
+   <dt>주무기</dt><dd>장창</dd>
+   <dt>공격 특징</dt><dd>빈틈을 파고드는 돌진 찌르기</dd>
+  </dl>
+ </div>
+ <div class="identity">
  </div>
  <div class="sheet"><h3>캐릭터 정보</h3>
  <div class="attributes">
@@ -577,13 +593,17 @@ header nav a{letter-spacing:.13em;border:0;text-shadow:0 1px 3px #000,0 0 8px #0
  </div></div>
 </section>
 <section class="character-profile" id="axeProfile" aria-labelledby="axeName" hidden>
- <div class="standard" aria-hidden="true"></div>
+ <div class="profile-bio">
+  <h3 id="axeName">오크 전사</h3>
+  <dl>
+   <dt>이름</dt><dd>미정</dd>
+   <dt>주무기</dt><dd>대형 도끼</dd>
+   <dt>공격 특징</dt><dd>묵직한 강타와 광역 휩쓸기</dd>
+  </dl>
+ </div>
  <div class="identity">
 
   <canvas id="axeFog" width="836" height="471" aria-hidden="true"></canvas>
-  <span>03　 /　 GREATAXE</span>
-  <h3 id="axeName">오크 전사</h3>
-  <div>대형 도끼　·　근접 강타형</div>
  </div>
  <div class="sheet"><h3>캐릭터 정보</h3>
  <div class="attributes">
@@ -745,7 +765,7 @@ works.forEach(([name,file,focus],i)=>{
  const cardFocus=[89,20,79,46][i];
  card.innerHTML='<img alt="" src="'+cardImage+'" style="object-position:var(--focus,'+cardFocus+'%) center"><svg class="crest" aria-hidden="true" viewBox="0 0 60 60"><path d="'+arms[i]+'"/></svg><strong>'+(i===3?'Empire':name)+'</strong>';
  card.setAttribute('aria-label',name);
- if(profiles[i]) profiles[i].querySelector('.standard').innerHTML=card.innerHTML;
+ if(profiles[i]) profiles[i].querySelector('.profile-bio').prepend(card.querySelector('.crest').cloneNode(true));
  card.onclick=()=>{
   show(i);
   history.replaceState(null,'','#project-'+(i+1));
