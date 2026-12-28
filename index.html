@@ -344,9 +344,9 @@ body[data-id="3"] .hero .preview{filter:brightness(.88) saturate(.88)}
 .identity{
  --portrait-x:16%;
  display:flex;flex-direction:column;justify-content:end;align-items:center;min-height:425px;padding-bottom:26px;
- background:linear-gradient(0deg,#04090f,transparent 36%),linear-gradient(90deg,transparent 78%,#04090f),url(assets/sword-profile.png) var(--portrait-x) center/cover
+ background:linear-gradient(0deg,#04090f,transparent 36%),linear-gradient(90deg,transparent 78%,#04090f),url(assets/sword-profile.png) var(--portrait-x) center/cover no-repeat
 }
-.identity{position:relative;isolation:isolate;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#00000014 4%,#0006 10%,#000c 16%,#000 23%)}
+.identity{position:relative;isolation:isolate;overflow:hidden;mask-image:linear-gradient(90deg,transparent max(0px,var(--portrait-x)),#00000014 max(4%,calc(var(--portrait-x) + 2%)),#0006 max(10%,calc(var(--portrait-x) + 6%)),#000c max(16%,calc(var(--portrait-x) + 10%)),#000 23%)}
 .identity h3,.identity div:not(.lake-mist,.fine-embers){z-index:1;text-shadow:0 1px 2px #000,0 0 3px #000,0 0 6px #000,0 2px 10px #000}
 .lake-mist{position:absolute;inset:0;pointer-events:none;mask-image:linear-gradient(90deg,transparent,#000 18% 64%,#000d 72%,#0005 83%,transparent 95%)}
 .lake-mist i{position:absolute;inset:0;mask:url(assets/lake-mask.png) var(--portrait-x) center/cover}
@@ -384,11 +384,10 @@ body[data-id="3"] .hero .preview{filter:brightness(.88) saturate(.88)}
 .skill-text{margin:12px 0 0;color:#b5c7da;font-size:14px;min-height:3.5em}
 @media(max-width:850px){
  .character-profile:not([hidden]){grid-template-columns:17% 49% 34%}
- .identity{--portrait-x:32%}
 }
 @media(max-width:680px){
  .character-profile:not([hidden]){grid-template-columns:32% 68%}
- .identity{min-height:300px;--portrait-x:30%}
+ .identity{min-height:300px}
  .profile-bio{padding:14px 0 8px 9px}
  .profile-bio h3{font-size:16px;margin-top:4px}
  .profile-bio dl,.profile-bio dt{margin-top:10px}
@@ -406,8 +405,7 @@ body[data-id="3"] .hero .preview{filter:brightness(.88) saturate(.88)}
 #spearProfile:not([hidden]){background:#120e0b;color:#ffefd8;border-color:#d6a77066}
 #spearProfile .profile-bio{--accent:#ffda8a}
 #spearProfile .identity{
- --portrait-x:8%;
- background:linear-gradient(0deg,#120e0b,transparent 36%),linear-gradient(90deg,transparent 78%,#120e0b),url(assets/spear-profile.png) var(--portrait-x) center/cover
+ background:linear-gradient(0deg,#120e0b,transparent 36%),linear-gradient(90deg,transparent 78%,#120e0b),url(assets/spear-profile.png) var(--portrait-x) center/cover no-repeat
 }
 #spearProfile :is(.identity div,h4,.attributes span,.skill-text){color:#efd6b4}
 #spearProfile .ember{
@@ -435,14 +433,12 @@ body[data-id="3"] .hero .preview{filter:brightness(.88) saturate(.88)}
 #spearProfile h4{border-color:#cea06777}
 #spearProfile .skills svg{border-color:#ad8356}
 #spearProfile .skills button:is(:hover,[aria-pressed=true]) svg{background:radial-gradient(#975629,#251305);border-color:#ffdb91;box-shadow:0 0 14px #fca45345}
-@media(max-width:850px){#spearProfile .identity{--portrait-x:25%}}
 #axeProfile:not([hidden]){background:#061c16;color:#f2fae5;border-color:#98c87c66}
 #axeProfile .profile-bio{--accent:#b5dc9b}
-#axeFog{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--axe-x,10%) center;pointer-events:none;mix-blend-mode:screen;mask-image:linear-gradient(to bottom,#000 64%,#0009 78%,#0002 91%,transparent 100%)}
+#axeFog{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--portrait-x) center;pointer-events:none;mix-blend-mode:screen;mask-image:linear-gradient(to bottom,#000 64%,#0009 78%,#0002 91%,transparent 100%)}
 #axeProfile .identity{
- background:linear-gradient(0deg,#061c16,transparent 34%),linear-gradient(90deg,transparent 82%,#061c16),url(assets/axe-profile.png?v=2) var(--axe-x,10%) center/cover
+ background:linear-gradient(0deg,#061c16,transparent 34%),linear-gradient(90deg,transparent 82%,#061c16),url(assets/axe-profile.png?v=2) var(--portrait-x) center/cover no-repeat
 }
-@media(max-width:850px){#axeProfile .identity{--axe-x:21%}}
 #axeProfile :is(.identity div,h4,.skill-text){color:#d3e9c5}
 #axeProfile .attributes span{color:#f2d886}
 #axeProfile h4{border-color:#a9d78c66}
@@ -720,6 +716,23 @@ header nav a{letter-spacing:.13em;border:0;text-shadow:0 1px 3px #000,0 0 8px #0
 </div></main>
 <dialog aria-labelledby="detailTitle"><div class="line" style="margin:0"><h2 id="detailTitle"></h2><button aria-label="닫기">×</button></div><video controls playsinline></video><p></p></dialog>
 <script>
+// Torso axis in source pixels and midpoint between the two gradient stops.
+const portraitAxes = {
+ swordProfile:[1672,673,.505],
+ spearProfile:[1670,630,.505],
+ axeProfile:[1671,630,.525]
+};
+const portraitLayout = new ResizeObserver(entries=>{
+ for(const {target} of entries){
+  const {clientWidth:w,clientHeight:h}=target;
+  if(!w || !h) continue;
+  const [width,axis,center]=portraitAxes[target.closest(".character-profile").id];
+  const scale=Math.max(w/width,h/941);
+  const left=Math.min(w*.11,w*center-axis*scale);
+  target.style.setProperty('--portrait-x',left+'px');
+ }
+});
+document.querySelectorAll('.character-profile .identity').forEach(el=>portraitLayout.observe(el));
 const spearPortrait=document.querySelector('#spearProfile .identity');
 const fineEmbers=document.createElement('div');
 fineEmbers.className='fine-embers';
