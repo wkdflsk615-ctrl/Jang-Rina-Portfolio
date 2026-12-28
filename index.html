@@ -344,7 +344,7 @@ body[data-id="3"] .hero .preview{filter:brightness(.88) saturate(.88)}
  display:flex;flex-direction:column;justify-content:end;align-items:center;min-height:425px;padding-bottom:26px;
  background:linear-gradient(0deg,#04090f,transparent 36%),linear-gradient(90deg,transparent 78%,#04090f),url(assets/sword-profile.png) var(--portrait-x) center/cover
 }
-.identity{position:relative;isolation:isolate;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#00000014 5%,#0006 12%,#000c 19%,#000 27%)}
+.identity{position:relative;isolation:isolate;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#00000014 4%,#0006 10%,#000c 16%,#000 23%)}
 .identity h3,.identity div:not(.lake-mist,.fine-embers){z-index:1;text-shadow:0 1px 2px #000,0 0 3px #000,0 0 6px #000,0 2px 10px #000}
 .lake-mist{position:absolute;inset:0;pointer-events:none;mask-image:linear-gradient(90deg,transparent,#000 18% 82%,transparent)}
 .lake-mist i{position:absolute;inset:0;mask:url(assets/lake-mask.png) var(--portrait-x) center/cover}
@@ -363,14 +363,15 @@ body[data-id="3"] .hero .preview{filter:brightness(.88) saturate(.88)}
 .identity span{display:none}
 .identity h3,.sheet h3{font:500 26px/1.5 'Batang',serif;letter-spacing:4px;margin:0}
 .identity div{color:#c7d5e4;font-size:13px}
-.sheet{padding:28px 10% 20px 4%;align-self:center}
-.sheet h3{font-size:21px}
-.sheet h4{font-weight:500;margin:20px 0 8px;padding-bottom:5px;border-bottom:1px solid #8192a57a;font-size:14px;color:#c6d6e7}
-.sheet small{float:right;font:500 13px Raj;letter-spacing:1px}
-.attributes>div{display:flex;justify-content:space-between;align-items:center;font-size:14px;line-height:2;font-variant-numeric:tabular-nums}
+.sheet{position:relative;padding:16px 10% 12px 4%;align-self:start}
+@media(min-width:681px){.sheet{margin-left:-24px}}
+.sheet h3{font-size:24px}
+.sheet h4{font-weight:500;margin:20px 0 8px;padding-bottom:5px;border-bottom:1px solid #8192a57a;font-size:16px;color:#c6d6e7}
+.sheet small{float:right;font:500 15px Raj;letter-spacing:1px}
+.attributes>div{display:flex;justify-content:space-between;align-items:center;font-size:16px;line-height:1.85;font-variant-numeric:tabular-nums}
 .attributes span{color:#c6d6e7;font-weight:bold}
 .skills{display:flex;justify-content:space-between;gap:5px}
-.skills button{font-size:12px;white-space:nowrap}
+.skills button{font-size:clamp(12px,1.45vw,14px);white-space:nowrap}
 /* Reserve the same five Hangul characters and space as the first two spear skills. */
 #swordProfile .skills button:nth-child(-n+2)::after{content:"가나 다라마";display:block;height:0;visibility:hidden}
 .skills svg{transform-origin:center;transition:transform .18s ease-out}
@@ -380,7 +381,7 @@ body[data-id="3"] .hero .preview{filter:brightness(.88) saturate(.88)}
 .skills svg{display:block;width:46px;margin:4px auto 6px;border:1px solid #8294a8;border-radius:50%;padding:5px;stroke:currentColor;stroke-width:1.6;fill:#ffffff18}
 .character-profile .skills svg{padding:2px;fill:currentColor;stroke:none}
 .skills button:is(:hover,[aria-pressed=true]) svg{color:white;border-color:#ceeaff;background:radial-gradient(#336090,#081727);box-shadow:0 0 14px #78bfff45}
-.skill-text{margin:12px 0 0;color:#b5c7da;font-size:13px;min-height:3.5em}
+.skill-text{margin:12px 0 0;color:#b5c7da;font-size:15px;min-height:3.5em}
 @media(max-width:850px){
  .character-profile:not([hidden]){grid-template-columns:17% 49% 34%}
  .identity{--portrait-x:32%}
@@ -393,11 +394,13 @@ body[data-id="3"] .hero .preview{filter:brightness(.88) saturate(.88)}
  .profile-bio dl,.profile-bio dt{margin-top:10px}
  .profile-bio dt{font-size:11px}
  .profile-bio dd{font-size:12px;margin-top:2px}
- .sheet{grid-column:1/-1;display:grid;grid-template-columns:37% 57%;gap:0 6%;padding:14px}
- .sheet h3{grid-column:1/-1;font-size:17px}
+ .sheet{grid-column:1/-1;display:grid;grid-template-columns:35% 61%;gap:0 4%;padding:10px}
+ .sheet h3{grid-column:1/-1;font-size:19px}
  .sheet small{display:none}
- .skills button{font-size:10px}
+ .skills{gap:3px}
+ .skills button{font-size:11px}
  .skills svg{width:39px}
+ .skill-text{font-size:14px}
  .sheet h4{margin-top:10px}
 }
 #spearProfile:not([hidden]){background:#120e0b;color:#ffefd8;border-color:#d6a77066}
@@ -667,7 +670,7 @@ header nav a{letter-spacing:.13em;border:0;text-shadow:0 1px 3px #000,0 0 8px #0
  <div class="techniques">
   <h4>도끼 스킬</h4>
   <div class="skills">
-   <button aria-pressed="true" data-description="도끼로 땅을 내리쳐 앞쪽의 적을 띄운다."><svg viewBox="29 36 1200 1200" aria-hidden="true">
+   <button aria-pressed="true" data-description="도끼로 땅을 내리쳐 앞쪽의 적을 띄운다."><svg viewBox="74 81 1110 1110" aria-hidden="true">
      <path d="M317 603L336 319 343 545ZM377 545L400 157 410 477ZM446 519L458 283 465 472Z"/>
      <path d="M510 602L898 352C938 329 973 388 932 409L540 649Z"/>
      <path fill-rule="evenodd" d="M324 650Q376 544 487 537C476 578 507 619 544 662Q595 741 701 712C683 838 582 957 459 950Q471 804 389 699Q422 662 324 650ZM471 893Q599 874 689 714Q633 896 471 919Z"/>
@@ -677,7 +680,7 @@ header nav a{letter-spacing:.13em;border:0;text-shadow:0 1px 3px #000,0 0 8px #0
      <path d="M11 64L34 35 37 38 17 68Q13 69 11 64ZM23 28Q25 19 35 13Q38 26 55 26Q54 40 43 45Q42 30 23 28ZM40 19L42 16 47 19 46 22ZM44 47Q57 41 58 26L61 27Q60 43 43 50Z"/>
      <path d="M39 6Q62 4 73 24L71 12C92 36 82 66 51 71L62 65Q46 73 29 63C69 74 85 11 39 6ZM56 57Q71 47 63 22Q74 44 56 57Z"/>
     </svg>도끼 폭풍</button>
-   <button aria-pressed="false" data-description="바위처럼 피부를 굳혀 받는 피해를 줄인다."><svg viewBox="6 1 76 76" aria-hidden="true">
+   <button aria-pressed="false" data-description="바위처럼 피부를 굳혀 받는 피해를 줄인다."><svg viewBox="2 -4 86 86" aria-hidden="true">
      <path d="M17 15L43 8 68 15 66 40Q65 60 43 71Q21 61 19 40Z"/>
      <path fill="#15251e" d="M20 17L43 11 65 17 63 41Q62 57 43 68Q24 58 22 41Z"/>
      <path d="M22 19L42 13V65Q25 55 24 40Z"/>
