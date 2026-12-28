@@ -768,7 +768,7 @@ const works=[
 ['The Eternal Empire','empire-dome',52,'Empire','EMPIRE ANIMATION ·\nGRAND SCALE','다양한 삶이 교차하는 제국의 거리, 그곳의 하루를 담았습니다.\n배경작업은 조수아님이 맡아주셨고 애니메이션은 저 포함 두명이 작업을 했습니다.','건축물의 실루엣과 원경의 깊이를 따라 제국의 공간을 둘러보는 환경 애니메이션입니다.']
 ];
 const $=s=>document.querySelector(s),preview=$('.preview'),modal=$('dialog'),film=$('dialog video'),storm=$('#storm');
-const still=i=>'assets/'+works[i][1]+'.png'+(i===1?'?v=2':''),movie=i=>i===0?'assets/sword-character-v2.mp4':'assets/project-0'+(i+1)+'.mp4';
+const still=i=>'assets/'+works[i][1]+'.png'+(i===1||i===2?'?v=2':''),movie=i=>i===0?'assets/sword-character-v2.mp4':'assets/project-0'+(i+1)+'.mp4';
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const workVideo=$('#workVideo');
 new IntersectionObserver(([entry])=>{
@@ -810,7 +810,7 @@ function show(i){
   $('#workCategory').textContent='0'+(i+1)+' / '+category;
   const meta=$('.work-meta');
   meta.style.setProperty('--work-art','url("'+still(i)+'")');
-  meta.style.setProperty('--work-focus',[78,5,7,44][i]+'%');
+  meta.style.setProperty('--work-focus',[78,5,93,44][i]+'%');
   $('#workTitle').textContent=name;
   $('#workText').textContent=works[i][6];
  }
