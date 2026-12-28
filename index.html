@@ -75,7 +75,23 @@ footer{padding:30px 0 50px;font-size:13px}
 dialog{width:min(940px,95%);padding:24px;color:white;background:var(--panel);border:1px solid var(--glow)}
 dialog::backdrop{background:#020408df}
 dialog video{width:100%;max-height:62svh;display:block;margin-top:16px;background:#000}
-dialog button{font-size:30px;padding:0 10px}
+dialog .line button{font-size:30px;padding:0 10px}
+dialog.has-clips{width:min(1110px,95%)}
+.has-clips .animation-player{display:grid;grid-template-columns:minmax(0,1fr) 152px;gap:18px;margin-top:16px}
+.has-clips video{margin:0;aspect-ratio:16/9;align-self:center}
+#motionChoices:not([hidden]){display:grid;gap:8px;align-content:center}
+#motionChoices button{display:flex;align-items:center;justify-content:space-between;padding:0 13px;min-height:44px;font:600 15px/1.2 sans-serif;border:1px solid #ffffff26;background:#0003;color:#ddd}
+#motionChoices small{font-size:11px;font-weight:400;color:#b7bec4}
+#motionChoices button:disabled{cursor:default;color:#c3cbd1}
+#motionChoices button:is([aria-pressed=true],:enabled:hover){border-color:var(--tone);color:var(--tone);background:color-mix(in srgb,var(--tone) 12%,transparent)}
+#motionChoices button[aria-pressed=true]::after{content:"";border:5px solid transparent;border-left:8px solid currentColor}
+@media(max-width:680px){
+ dialog.has-clips{padding:16px}
+ .has-clips .animation-player{grid-template-columns:1fr;gap:12px}
+ #motionChoices:not([hidden]){grid-template-columns:repeat(4,1fr);gap:5px}
+ #motionChoices button{font-size:13px;padding:6px 2px;flex-direction:column;justify-content:center;gap:4px}
+ #motionChoices button:first-child{grid-column:1/-1;flex-direction:row;min-height:34px}
+}
 body:has(dialog[open]){overflow:hidden}
 @media(max-width:800px){
 header{height:65px}.brand{font-size:16px}.brand:before{display:none}nav{font-size:12px;gap:12px}
@@ -739,7 +755,10 @@ header nav a{letter-spacing:.13em;border:0;text-shadow:0 1px 3px #000,0 0 8px #0
 
 <section class="info" id="contact"><h2>Email</h2><a style="font:500 clamp(20px,2.4vw,34px) Raj;color:var(--tone)" href="mailto:wkdflsk1005@gmail.com">wkdflsk1005@gmail.com</a></section><footer><span>Jang Rina · Seoul, Korea</span><a href="#top">Back to top ↑</a></footer>
 </div></main>
-<dialog aria-labelledby="detailTitle"><div class="line" style="margin:0"><h2 id="detailTitle"></h2><button aria-label="닫기">×</button></div><video controls playsinline></video><p></p></dialog>
+<dialog aria-labelledby="detailTitle"><div class="line" style="margin:0"><h2 id="detailTitle"></h2><button aria-label="닫기">×</button></div><div class="animation-player">
+ <video controls playsinline></video>
+ <div id="motionChoices" role="group" aria-label="동작별 영상" hidden></div>
+</div><p></p></dialog>
 <script>
 // Torso axis in source pixels and midpoint between the two gradient stops.
 const portraitAxes = {
@@ -904,12 +923,44 @@ works.forEach(([name,file,focus],i)=>{
  $('.grid').append(card);
 });
 let resume;
+// Add each clip URL when the individual motion exports are available.
+const motionClips={
+ Sword:{걷기:null,뛰기:null,공격:null,죽기:null},
+ Greataxe:{걷기:null,뛰기:null,공격:null,죽기:null}
+};
+function setupMotionChoices(i){
+ const group=$('#motionChoices'), clips=motionClips[works[i][0]];
+ group.replaceChildren();
+ group.hidden=!clips;
+ modal.classList.toggle('has-clips',!!clips);
+ if(!clips)return;
+ for(const [label,src] of Object.entries({'전체 영상':movie(i),...clips})){
+  const button=document.createElement('button');
+  button.type='button';
+  button.textContent=label;
+  button.disabled=!src;
+  button.setAttribute('aria-pressed',String(label==='전체 영상'));
+  if(!src){
+   const status=document.createElement('small');
+   status.textContent='준비 중';
+   button.append(status);
+  }else{
+   button.onclick=()=>{
+    for(const item of group.children)item.setAttribute('aria-pressed',String(item===button));
+    film.src=src;
+    play(film);
+   };
+  }
+  group.append(button);
+ }
+}
 $("#animationView").onclick=openAnimation;
 function openAnimation(){
  workVideo.pause();
  resume=!preview.paused;preview.pause();storm.pause();
  $('#detailTitle').textContent=works[active][0];
  $('dialog p').textContent=works[active][6];
+ setupMotionChoices(active);
  film.src=movie(active);film.poster=still(active);modal.showModal();play(film);
 }
 $('dialog button').onclick=()=>modal.close();
