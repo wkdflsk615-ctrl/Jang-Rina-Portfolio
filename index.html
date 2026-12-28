@@ -737,7 +737,7 @@ header nav a{letter-spacing:.13em;border:0;text-shadow:0 1px 3px #000,0 0 8px #0
  </div></div>
 </section>
 <div class="work-feature">
- <video id="workVideo" controls playsinline preload="none" aria-labelledby="workTitle"></video>
+ <video id="workVideo" muted controls playsinline preload="none" aria-labelledby="workTitle"></video>
  <div class="work-meta">
   <div aria-live="polite">
    <div class="label" id="workCategory"></div>
@@ -811,6 +811,25 @@ const workVideo=$('#workVideo');
 new IntersectionObserver(([entry])=>{
  if(entry.isIntersecting)workVideo.preload='metadata';
 },{rootMargin:'60px'}).observe(workVideo);
+let workVisible=false, resumeWork=false;
+function startWorkVideo(){
+ if(!workVisible)return;
+ workVideo.muted=true;
+ if(modal.open)resumeWork=true;
+ else play(workVideo);
+}
+new IntersectionObserver(entries=>{
+ for(const entry of entries){
+  if(entry.isIntersecting===workVisible)continue;
+  workVisible=entry.isIntersecting;
+  if(workVisible)startWorkVideo();
+  else{
+   resumeWork=false;
+   workVideo.pause();
+   workVideo.currentTime=0;
+  }
+ }
+}).observe(workVideo);
 $("#open").onclick=showSelectedWorks;
 function showSelectedWorks(){
  $('.tile[aria-pressed=true]').focus({preventScroll:true});
@@ -844,6 +863,7 @@ function show(i){
   workVideo.pause();
   workVideo.poster='assets/preview-'+(i+1)+'.jpg';
   workVideo.src=movie(i);
+  startWorkVideo();
   $('#workCategory').textContent='0'+(i+1)+' / '+category;
   const meta=$('.work-meta');
   meta.style.setProperty('--work-art','url("'+still(i)+'")');
@@ -956,6 +976,7 @@ function setupMotionChoices(i){
 }
 $("#animationView").onclick=openAnimation;
 function openAnimation(){
+ resumeWork=!workVideo.paused;
  workVideo.pause();
  resume=!preview.paused;preview.pause();storm.pause();
  $('#detailTitle').textContent=works[active][0];
@@ -964,7 +985,7 @@ function openAnimation(){
  film.src=movie(active);film.poster=still(active);modal.showModal();play(film);
 }
 $('dialog button').onclick=()=>modal.close();
-modal.onclose=()=>{film.pause();if(resume)play(preview);if(!active&&!reduced)play(storm)};
+modal.onclose=()=>{film.pause();if(resumeWork&&workVisible)play(workVideo);if(resume)play(preview);if(!active&&!reduced)play(storm)};
 show(Number(firstProject)-1);
 if(new URLSearchParams(location.search).get("view")==="profile"){
  window.addEventListener("pageshow",()=>{
