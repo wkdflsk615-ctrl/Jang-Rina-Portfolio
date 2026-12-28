@@ -374,6 +374,7 @@ body[data-id="3"] .hero .preview{filter:brightness(.88) saturate(.88)}
 /* Reserve the same five Hangul characters and space as the first two spear skills. */
 #swordProfile .skills button:nth-child(-n+2)::after{content:"가나 다라마";display:block;height:0;visibility:hidden}
 .skills svg{display:block;width:46px;margin:4px auto 6px;border:1px solid #8294a8;border-radius:50%;padding:5px;stroke:currentColor;stroke-width:1.6;fill:#ffffff18}
+#swordProfile .skills svg{padding:2px;fill:currentColor;stroke:none}
 .skills button:is(:hover,[aria-pressed=true]) svg{color:white;border-color:#ceeaff;background:radial-gradient(#336090,#081727);box-shadow:0 0 14px #78bfff45}
 .skill-text{margin:12px 0 0;color:#b5c7da;font-size:13px;min-height:3.5em}
 @media(max-width:850px){
@@ -556,9 +557,32 @@ header nav a{letter-spacing:.13em;border:0;text-shadow:0 1px 3px #000,0 0 8px #0
  <div class="techniques">
   <h4>검술 스킬</h4>
   <div class="skills">
-   <button aria-pressed="true" data-description="단숨에 거리를 좁히며 적을 벤다."><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 35 14 26M8 20 20 32M13 24 29 6 36 4 34 11 16 27Z M4 14 16 10 8 16M24 32 30 24 26 36"/></svg>섬광 베기</button>
-   <button aria-pressed="false" data-description="검의 궤적을 바꿔 세 번 연달아 벤다."><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 28Q10 9 34 5Q14 13 6 28ZM10 34Q18 14 36 13Q23 18 10 34ZM19 36Q24 24 35 23Q26 28 19 36Z"/></svg>연속 참격</button>
-   <button aria-pressed="false" data-description="체중을 실어 검을 내리쳐 방어를 깨뜨린다."><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M17 5H23L22 23 20 30 18 23ZM11 10H29M5 21 13 27 8 14M35 21 27 27 32 14M3 34 12 31 15 34 20 30 25 34 28 31 37 34"/></svg>낙뢰 일격</button>
+   <button aria-pressed="true" data-description="단숨에 거리를 좁히며 적을 벤다."><svg viewBox="-4 0 144 144" aria-hidden="true">
+     <path opacity=".45" d="M21 62Q69 52 110 23L74 56Q50 65 21 62M86 118Q108 87 119 41Q119 94 86 118M101 63L113 38Q116 80 68 94Z"/>
+     <g id="flash-saber" stroke="#0b111b" stroke-width="3" stroke-linejoin="round">
+      <path d="M13 120L31 102L37 108L19 125Q9 131 13 120Z"/>
+      <path d="M27 98Q61 89 118 18Q117 80 36 111Z"/>
+      <path fill="#0b111b" stroke="none" d="M30 104Q87 75 111 30Q92 78 30 104M42 96Q74 78 99 40Q68 78 42 96"/>
+      <path d="M21 94Q16 82 29 85L31 93L26 91L42 117L46 113Q53 125 41 125Z"/>
+      <circle cx="17" cy="122" r="6"/>
+     </g>
+    </svg>섬광 베기</button>
+   <button aria-pressed="false" data-description="검의 궤적을 바꿔 세 번 연달아 벤다."><svg viewBox="6 -4 150 150" aria-hidden="true">
+     <path opacity=".48" d="M33 125C46 67 115 4 136 31Q146 42 137 67Q135 33 120 33C99 31 56 75 33 125M60 77Q87 31 116 37Q93 41 60 77M73 76L119 35Q113 54 73 76"/>
+     <path opacity=".72" d="M20 95C19 51 108 0 130 25C98 11 34 60 20 95M47 118C91 147 156 76 144 46C164 83 95 154 47 118"/>
+     <g stroke="#0b111b" stroke-width="3" stroke-linejoin="round">
+      <path d="M45 69L43 54Q37 48 49 42Q59 43 56 54L51 56L54 70Z"/>
+      <path d="M50 61Q55 109 105 74Q132 70 141 56Q150 94 116 110L107 101L111 113Q58 137 37 90L31 91Z"/>
+      <path fill="none" d="M51 71Q61 118 108 77Q127 77 138 65M72 94L68 105M87 91L84 107L96 103M102 82L106 90L119 91"/>
+     </g>
+     <path d="M49 84C43 61 86 27 108 23C69 43 51 69 49 84"/>
+    </svg>연속 참격</button>
+   <button aria-pressed="false" data-description="체중을 실어 검을 내리쳐 방어를 깨뜨린다."><svg viewBox="-5 -6 144 144" aria-hidden="true">
+     <path opacity=".55" d="M30 55C3 33 39 4 57 26C37 19 21 37 30 55M37 81C54 8 125 12 110 73C138 17 72 1 42 47Z"/>
+     <use href="#flash-saber" transform="translate(136 1) rotate(90)"/>
+     <path fill="#9199a5" stroke="#0b111b" stroke-width="3" d="M80 19C16 31 5 132 68 111C18 111 45 41 80 19Z"/>
+     <path stroke="#0b111b" stroke-width="3" stroke-linejoin="round" d="M59 104Q50 72 72 49L65 49L80 19L92 44Q69 60 66 104Z M68 104Q68 65 98 45L103 57Q79 64 68 104Z"/>
+    </svg>낙회 일격</button>
   </div>
   <p class="skill-text" aria-live="polite">단숨에 거리를 좁히며 적을 벤다.</p>
  </div></div>
