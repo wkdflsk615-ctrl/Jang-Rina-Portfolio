@@ -377,14 +377,14 @@ body[data-id="3"] .hero .preview{filter:brightness(.88) saturate(.88)}
 .identity h3,.sheet h3{font:500 26px/1.5 'Batang',serif;letter-spacing:4px;margin:0}
 .identity div{color:#c7d5e4;font-size:13px}
 .sheet{position:relative;padding:16px 10% 12px 4%;align-self:start}
-@media(min-width:681px){.sheet{margin-left:-24px}}
-.sheet h3{font-size:23px}
-.sheet h4{font-weight:500;margin:20px 0 8px;padding-bottom:5px;border-bottom:1px solid #8192a57a;font-size:15px;color:#c6d6e7}
-.sheet small{float:right;font:500 14px Raj;letter-spacing:1px}
-.attributes>div{display:flex;justify-content:space-between;align-items:center;font-size:15px;line-height:1.85;font-variant-numeric:tabular-nums}
+@media(min-width:681px){.sheet{margin-left:-24px;translate:clamp(6px,1vw,12px) 0}}
+.sheet h3{font-size:22px}
+.sheet h4{font-weight:500;margin:20px 0 8px;padding-bottom:5px;border-bottom:1px solid #8192a57a;font-size:14px;color:#c6d6e7}
+.sheet small{float:right;font:500 13px Raj;letter-spacing:1px}
+.attributes>div{display:flex;justify-content:space-between;align-items:center;font-size:14px;line-height:1.85;font-variant-numeric:tabular-nums}
 .attributes span{color:#c6d6e7;font-weight:bold}
 .skills{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;align-items:start}
-.skills button{font-size:clamp(11px,calc(1.45vw - 1px),13px);white-space:nowrap;text-align:center;padding:0}
+.skills button{font-size:clamp(11px,calc(1.45vw - 2px),12px);white-space:nowrap;text-align:center;padding:0}
 .skills svg{transform-origin:center;transition:transform .18s ease-out}
 @media(hover:hover){.skills button:hover svg{transform:scale(1.1)}}
 .skills button:focus-visible svg{transform:scale(1.1)}
@@ -392,7 +392,7 @@ body[data-id="3"] .hero .preview{filter:brightness(.88) saturate(.88)}
 .skills svg{display:block;width:46px;margin:4px auto 6px;border:1px solid #8294a8;border-radius:50%;padding:5px;stroke:currentColor;stroke-width:1.6;fill:#ffffff18}
 .character-profile .skills svg{padding:2px;fill:currentColor;stroke:none}
 .skills button:is(:hover,[aria-pressed=true]) svg{color:white;border-color:#ceeaff;background:radial-gradient(#336090,#081727);box-shadow:0 0 14px #78bfff45}
-.skill-text{margin:12px 0 0;color:#b5c7da;font-size:14px;min-height:3.5em}
+.skill-text{margin:12px 0 0;color:#b5c7da;font-size:13px;min-height:3.5em}
 @media(max-width:850px){
  .character-profile:not([hidden]){grid-template-columns:17% 49% 34%}
 }
@@ -407,12 +407,12 @@ body[data-id="3"] .hero .preview{filter:brightness(.88) saturate(.88)}
  .profile-bio dt{font-size:11px}
  .profile-bio dd{font-size:12px;margin-top:2px}
  .sheet{grid-column:1/-1;display:grid;grid-template-columns:35% 61%;gap:0 4%;padding:10px}
- .sheet h3{grid-column:1/-1;font-size:18px}
+ .sheet h3{grid-column:1/-1;font-size:17px}
  .sheet small{display:none}
  .skills{gap:2px}
  .skills button{font-size:clamp(10px,2.8vw,11px)}
  .skills svg{width:39px}
- .skill-text{font-size:13px}
+ .skill-text{font-size:12px}
  .sheet h4{margin-top:10px}
 }
 #spearProfile:not([hidden]){background:#120e0b;color:#ffefd8;border-color:#d6a77066}
@@ -1413,5 +1413,5 @@ body[data-id="0"] .scene-effect,body[data-id="1"] .scene-effect{display:block}
 </script>
 <script src="axe-fog.js?v=2"></script>
 <script src="orc-motion.js"></script>
-<script src="empire-motion.js?v=5"></script>
+<script src="empire-motion.js?v=6"></script>
 </body></html>

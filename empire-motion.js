@@ -112,15 +112,11 @@
     [477.6,195.5,.65],[497,263,1],[513,261,.85],[648,267,.9],[679,270,1]];
   function flames(t){
     for(const [x,y,size] of braziers){
-      const phase=t*13+x, flicker=sin(phase)+.55*sin(phase*2.37);
+      const phase=t*5+x, flicker=.55*sin(phase)+.2*sin(phase*2.37);
       ctx.save();
       ctx.translate(x,y);
       ctx.scale(size,size);
-      const glow=ctx.createRadialGradient(0,0,0,0,0,7+flicker);
-      glow.addColorStop(0,'rgba(255,161,46,'+(.65+.16*flicker)+')');
-      glow.addColorStop(1,'rgba(255,76,0,0)');
-      ctx.fillStyle=glow;
-      ctx.fillRect(-9,-9,18,18);
+      ctx.globalAlpha=.24+.04*flicker;
       ctx.fillStyle='#ffb133';
       ctx.beginPath();
       ctx.moveTo(0,0);
