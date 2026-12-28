@@ -16,7 +16,7 @@
   photo.after(ctx.canvas);
   const {sin, cos, PI} = Math;
   const clamp = v => Math.min(1, Math.max(0, v));
-  let sky, mask, cloudsOnly, leaves;
+  let sky, mask, cloudsOnly, leaves, canopy, mist;
   function prepare() {
     sky = layer(210);
     mask = layer(210);
@@ -44,11 +44,11 @@
     const data = pixels.data;
     const patches = [[190,230,21,20],[273,219,12,15],[307,240,22,16],
       [391,221,34,11],[415,222,16,14],[507,191,10,12],[539,232,34,12],
-      [392,263,17,9],[337,283,19,17],[225,288,27,20],[481,357,45,31],
-      [760,374,30,29],[843,349,22,21],[160,370,65,27],[92,286,82,55]];
+      [392,263,17,9],[337,283,19,17],[225,288,27,20],[459,360,19,23],[496,349,17,18],
+      [760,374,30,29],[843,349,22,21],[170,370,17,22],[207,372,20,14],[55,291,33,48],[91,270,13,19]];
     for(let i=0;i<data.length;i+=4) {
       const x=i/4%2000/2, y=Math.floor(i/8000)/2;
-      const green=clamp((data[i+1]-data[i]*.84)/5)*clamp((data[i+1]-data[i+2]-5)/8);
+      const green=clamp((data[i+1]-data[i]*.94)/4)*clamp((data[i+1]-data[i+2]-5)/8);
       let alpha=0;
       if(green && y>175) for(const [cx,cy,w,h] of patches) {
         if(Math.abs(x-cx)>w || Math.abs(y-cy)>h) continue;
@@ -58,11 +58,28 @@
       data[i+3]=255*green*alpha;
     }
     leaves.putImageData(pixels,0,0);
+    canopy=layer(400);
+    // A seamless strip of lit mist, independent of the mountain silhouettes.
+    mist=layer(80);
+    for(let i=0;i<120;i++){
+      const x=(i*137)%360, y=38+13*sin(i*17), r=12+12*(1+cos(i*7));
+      for(const offset of [-360,0,360,720]){
+        mist.save();
+        mist.translate(x+offset,y);
+        mist.scale(r,r*.34);
+        const g=mist.createRadialGradient(0,0,0,0,0,1);
+        g.addColorStop(0,'rgba(255,231,207,.25)');
+        g.addColorStop(1,'rgba(255,231,207,0)');
+        mist.fillStyle=g;
+        mist.fillRect(-1,-1,2,2);
+        mist.restore();
+      }
+    }
   }
   function clouds(t) {
     sky.clearRect(0,0,1000,210);
     // Crossfade two drifting samples at their zero-opacity points.
-    const p=t/26%1;
+    const p=t/9%1;
     sky.drawImage(cloudsOnly.canvas,36*p,0,1000,210);
     sky.globalAlpha=(1-cos(2*PI*p))/2;
     sky.drawImage(cloudsOnly.canvas,36*(p-1),0,1000,210);
@@ -71,6 +88,49 @@
     sky.drawImage(mask.canvas,0,0,1000,210);
     sky.globalCompositeOperation='source-over';
     ctx.drawImage(sky.canvas,0,0,1000,210);
+  }
+  const banks=[[175,181,134,28,6],[230,159,80,20,4],[105,201,96,19,7]];
+  function mountainMist(t){
+    for(const [x,y,w,h,speed] of banks){
+      sky.clearRect(0,0,360,80);
+      sky.drawImage(mist.canvas,2*(360-(t*speed)%360),0,720,160,0,0,360,80);
+      sky.globalCompositeOperation='destination-in';
+      sky.save();
+      sky.translate(180,40);
+      sky.scale(180,40);
+      const fade=sky.createRadialGradient(0,0,0,0,0,1);
+      fade.addColorStop(0,'black');
+      fade.addColorStop(1,'transparent');
+      sky.fillStyle=fade;
+      sky.fillRect(-1,-1,2,2);
+      sky.restore();
+      sky.globalCompositeOperation='source-over';
+      ctx.drawImage(sky.canvas,0,0,720,160,x-w,y-h,2*w,2*h);
+    }
+  }
+  const braziers=[[467.5,181.5,1],[485.4,181.5,1.2],[532.4,180.5,.65],[551,181,.55],
+    [477.6,195.5,.65],[497,263,1],[513,261,.85],[648,267,.9],[679,270,1]];
+  function flames(t){
+    for(const [x,y,size] of braziers){
+      const phase=t*13+x, flicker=sin(phase)+.55*sin(phase*2.37);
+      ctx.save();
+      ctx.translate(x,y);
+      ctx.scale(size,size);
+      const glow=ctx.createRadialGradient(0,0,0,0,0,7+flicker);
+      glow.addColorStop(0,'rgba(255,161,46,'+(.65+.16*flicker)+')');
+      glow.addColorStop(1,'rgba(255,76,0,0)');
+      ctx.fillStyle=glow;
+      ctx.fillRect(-9,-9,18,18);
+      ctx.fillStyle='#ffb133';
+      ctx.beginPath();
+      ctx.moveTo(0,0);
+      ctx.quadraticCurveTo(-2,-1,1.2*sin(phase*.7),-3.5-flicker);
+      ctx.quadraticCurveTo(1.8,-1,0,0);
+      ctx.fill();
+      ctx.fillStyle='#fff3ae';
+      ctx.fillRect(-.45,-1.6,.9,1.6);
+      ctx.restore();
+    }
   }
   const light = layer(356);
   // Keep the full disc inside the cover crop, including the hero's 5vw offset.
@@ -166,16 +226,24 @@
     last=now;
     ctx.clearRect(0,0,1000,400);
     clouds(time);
+    mountainMist(time);
+    flames(time);
     sunlight(time,light);
     ctx.globalCompositeOperation='screen';
     ctx.drawImage(light.canvas,0,0,1000,356);
     ctx.globalCompositeOperation='source-over';
     flock(time+9,178,456,62,5,1);
     flock(time*.78+6,807,582,76,4,.78);
+    canopy.clearRect(0,0,1000,400);
     for(let y=176;y<400;y+=2) {
       const sway=(1.55+.42*sin(time*1.4))*sin(time*2.7+y*.065)+.48*sin(time*4.6+y*.11);
-      ctx.drawImage(leaves.canvas,0,y*2,2000,4,sway,y,1000,2);
+      canopy.drawImage(leaves.canvas,0,y*2,2000,4,sway,y,1000,2);
     }
+    // Clip again after displacement to protect the walls bordering the trees.
+    canopy.globalCompositeOperation='destination-in';
+    canopy.drawImage(leaves.canvas,0,0,1000,400);
+    canopy.globalCompositeOperation='source-over';
+    ctx.drawImage(canopy.canvas,0,0,1000,400);
   }
   function sync() {
     cancelAnimationFrame(frame);
