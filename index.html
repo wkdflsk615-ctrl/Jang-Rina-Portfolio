@@ -75,10 +75,10 @@ footer{padding:30px 0 50px;font-size:13px}
 dialog{width:min(940px,95%);padding:24px;color:white;background:var(--panel);border:1px solid var(--glow)}
 dialog::backdrop{background:#020408df}
 dialog video{width:100%;max-height:62svh;display:block;margin-top:16px;background:#000}
-.dialog-close{position:absolute;top:8px;right:12px;display:flex;align-items:center;gap:9px;padding:0 10px;height:40px;background:var(--panel);font:30px/1 sans-serif}
-.dialog-close small{font-size:12px;color:var(--tone)}
+.dialog-close{position:absolute;top:8px;right:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0;width:44px;height:52px;background:var(--panel)}
+.dialog-close kbd{border:1px solid currentColor;border-radius:3px;padding:3px 5px;color:var(--tone);font:600 11px/1 sans-serif}
 .dialog-close:hover{color:var(--tone)}
-@media(max-width:680px){dialog .line{padding-top:32px}.dialog-close{top:4px;right:6px}}
+@media(max-width:680px){dialog .line{padding-top:42px}.dialog-close{top:4px;right:6px}}
 dialog.has-clips{width:min(1110px,95%)}
 .has-clips .animation-player{display:grid;grid-template-columns:minmax(0,1fr) 152px;gap:18px;margin-top:16px}
 .has-clips video{margin:0;aspect-ratio:16/9;align-self:start}
@@ -762,7 +762,7 @@ body[data-id="3"] #title{left:-.042em;text-indent:.028em}
 
 <section class="info" id="contact"><h2>Email</h2><a style="font:500 clamp(20px,2.4vw,34px) Raj;color:var(--tone)" href="mailto:wkdflsk1005@gmail.com">wkdflsk1005@gmail.com</a></section><footer><span>Jang Rina · Seoul, Korea</span><a href="#top">Back to top ↑</a></footer>
 </div></main>
-<dialog aria-labelledby="detailTitle"><div class="line" style="margin:0"><h2 id="detailTitle"></h2></div><button class="dialog-close" aria-keyshortcuts="Escape"><small>Esc로 닫기</small><span aria-hidden="true">×</span></button><div class="animation-player">
+<dialog aria-labelledby="detailTitle"><div class="line" style="margin:0"><h2 id="detailTitle"></h2></div><button class="dialog-close" aria-label="닫기" aria-keyshortcuts="Escape"><kbd>ESC</kbd><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20"><path d="M3 3L17 17M17 3L3 17" stroke="currentColor" stroke-width="2"/></svg></button><div class="animation-player">
  <video controls playsinline></video>
  <div id="motionChoices" role="group" aria-label="동작별 영상" hidden></div>
 </div><p></p></dialog>
