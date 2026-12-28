@@ -378,7 +378,7 @@ body[data-id="3"] .hero .preview{filter:brightness(.88) saturate(.88)}
 .skills button:focus-visible svg{transform:scale(1.1)}
 @media(prefers-reduced-motion:reduce){.skills svg{transition:none}}
 .skills svg{display:block;width:46px;margin:4px auto 6px;border:1px solid #8294a8;border-radius:50%;padding:5px;stroke:currentColor;stroke-width:1.6;fill:#ffffff18}
-:is(#swordProfile,#spearProfile) .skills svg{padding:2px;fill:currentColor;stroke:none}
+.character-profile .skills svg{padding:2px;fill:currentColor;stroke:none}
 .skills button:is(:hover,[aria-pressed=true]) svg{color:white;border-color:#ceeaff;background:radial-gradient(#336090,#081727);box-shadow:0 0 14px #78bfff45}
 .skill-text{margin:12px 0 0;color:#b5c7da;font-size:13px;min-height:3.5em}
 @media(max-width:850px){
@@ -667,9 +667,24 @@ header nav a{letter-spacing:.13em;border:0;text-shadow:0 1px 3px #000,0 0 8px #0
  <div class="techniques">
   <h4>도끼 스킬</h4>
   <div class="skills">
-   <button aria-pressed="true" data-description="도끼로 땅을 내리쳐 앞쪽의 적을 띄운다."><svg viewBox="0 -2 40 40" aria-hidden="true"><path d="M8 5l16 16 3-3L11 2z M16 18l8-8q2 5 10 5Q32 26 21 28q0-7-5-10Z M3 31h11l-3-6 11 9-2-4h17"/></svg>대지 가르기</button>
-   <button aria-pressed="false" data-description="몸을 돌려 도끼날로 주변의 적을 쓸어낸다."><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 22C0 11 25 5 34 14l-2-6m2 6-7 1 M35 18C40 29 15 35 6 26l2 6m-2-6 7-1 M13 24l12-12 3 3-12 12z M19 15q-4 1-7-1 0 5 4 7"/></svg>회전 휩쓸기</button>
-   <button aria-pressed="false" data-description="바위처럼 피부를 굳혀 받는 피해를 줄인다."><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3L34 9 32 23 26 32 20 37 14 32 8 23 6 9Z M20 3v9l-8 6-6-9m28 0-6 9-8-6m-8 6 8 12 8-12M8 23l4-5m20 5-4-5M20 30v7"/></svg>암석 갑옷</button>
+   <button aria-pressed="true" data-description="도끼로 땅을 내리쳐 앞쪽의 적을 띄운다."><svg viewBox="29 36 1200 1200" aria-hidden="true">
+     <path d="M317 603L336 319 343 545ZM377 545L400 157 410 477ZM446 519L458 283 465 472Z"/>
+     <path d="M510 602L898 352C938 329 973 388 932 409L540 649Z"/>
+     <path fill-rule="evenodd" d="M324 650Q376 544 487 537C476 578 507 619 544 662Q595 741 701 712C683 838 582 957 459 950Q471 804 389 699Q422 662 324 650ZM471 893Q599 874 689 714Q633 896 471 919Z"/>
+     <path d="M192 831L337 863 324 887 450 917 451 928 414 946 467 955 443 981 496 970 549 1000 541 968 600 978 587 954 688 969 709 948 873 920 936 962 1009 955 1098 966 934 989 864 944 726 969 716 980 793 1003 786 1040 893 1081 757 1057 767 1017 632 985 585 999 621 1071 496 999 481 1044 505 1074 478 1116 484 1077 461 1048 474 990 370 1020 357 1056 255 1078 338 1042 349 1008 423 970 300 978 329 958 281 951 159 963 277 930 370 942 408 924 289 906 302 877ZM643 925L762 891 775 852 903 824 795 870 785 909Z"/>
+    </svg>대지 가르기</button>
+   <button aria-pressed="false" data-description="몸을 돌려 도끼날로 주변의 적을 쓸어낸다."><svg viewBox="3 -5 86 86" aria-hidden="true">
+     <path d="M11 64L34 35 37 38 17 68Q13 69 11 64ZM23 28Q25 19 35 13Q38 26 55 26Q54 40 43 45Q42 30 23 28ZM40 19L42 16 47 19 46 22ZM44 47Q57 41 58 26L61 27Q60 43 43 50Z"/>
+     <path d="M39 6Q62 4 73 24L71 12C92 36 82 66 51 71L62 65Q46 73 29 63C69 74 85 11 39 6ZM56 57Q71 47 63 22Q74 44 56 57Z"/>
+    </svg>도끼 폭풍</button>
+   <button aria-pressed="false" data-description="바위처럼 피부를 굳혀 받는 피해를 줄인다."><svg viewBox="6 1 76 76" aria-hidden="true">
+     <path d="M17 15L43 8 68 15 66 40Q65 60 43 71Q21 61 19 40Z"/>
+     <path fill="#15251e" d="M20 17L43 11 65 17 63 41Q62 57 43 68Q24 58 22 41Z"/>
+     <path d="M22 19L42 13V65Q25 55 24 40Z"/>
+     <path opacity=".8" d="M42 13L63 19 61 40Q60 55 42 65Z"/>
+     <path stroke="#14241d" stroke-width="1.8" d="M55 27L51 21 57 20 59 10 61 16 74 6 66 19 78 15 70 23 78 27 64 26 62 31Z"/>
+     <path d="M22 50L14 46 19 52 12 51 19 55 12 58 22 57 16 68 25 60 26 67 28 61 34 68 30 57ZM63 51L73 49 67 54 73 56 65 57 71 65 62 60 60 67 58 59Z"/>
+    </svg>암석 갑옷</button>
   </div>
   <p class="skill-text" aria-live="polite">도끼로 땅을 내리쳐 앞쪽의 적을 띄운다.</p>
  </div></div>
