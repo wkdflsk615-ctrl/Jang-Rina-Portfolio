@@ -870,8 +870,13 @@ for(const event of ['pointerenter','pointermove','pointerdown','pointerup','keyd
  player.addEventListener(event,showWorkControls);
 }
 player.addEventListener('pointerleave',hideWorkControls);
+function syncPreview(){
+ if(reduced||modal.open||!workVideo.muted)preview.pause();
+ else if(preview.paused)play(preview);
+}
 function setWorkSound(on){
  workVideo.muted=!on;
+ syncPreview();
  sound.setAttribute('aria-pressed',String(on));
  levelBar.value=on?Math.round(workVideo.volume*100):0;
  if(on){
@@ -976,7 +981,7 @@ function show(i){
   preview.muted=true;
   preview.src=clip+'.mp4';
  }
- if(!reduced)play(preview);
+ syncPreview();
  document.querySelectorAll('.tile').forEach((t,j)=>t.setAttribute('aria-pressed',i===j));
 }
 // Mirror the side ornaments around each weapon's vertical axis.
@@ -1118,7 +1123,6 @@ works.forEach(([name,file,focus],i)=>{
  };
  $('.grid').append(card);
 });
-let resume;
 function addSpearLights(card){
  const canvas=document.createElement('canvas');
  canvas.className='spear-lights';
@@ -1261,14 +1265,14 @@ function openAnimation(){
  film.muted=false;
  resumeWork=!workVideo.paused;
  workVideo.pause();
- resume=!preview.paused;preview.pause();storm.pause();
+ preview.pause();storm.pause();
  $('#detailTitle').textContent=works[active][0];
  $('dialog p').textContent=works[active][6];
  setupMotionChoices(active);
  film.src=movie(active);film.poster=still(active);modal.showModal();play(film);
 }
 $('dialog button').onclick=()=>modal.close();
-modal.onclose=()=>{film.pause();startMusic();if(resumeWork&&workVisible)play(workVideo);if(resume)play(preview);if(!active&&!reduced)play(storm)};
+modal.onclose=()=>{film.pause();startMusic();if(resumeWork&&workVisible)play(workVideo);syncPreview();if(!active&&!reduced)play(storm)};
 show(Number(firstProject)-1);
 if(new URLSearchParams(location.search).get("view")==="profile"){
  window.addEventListener("pageshow",()=>{
