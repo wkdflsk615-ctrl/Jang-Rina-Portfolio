@@ -126,7 +126,7 @@ body[data-id="2"] .hero h1{font-size:5vw}
 body[data-id="3"] .hero h1{font-size:3.35vw}
 .hero .label{font-size:clamp(12px,1vw,17px);letter-spacing:.13em}
 .hero .rule{display:flex;font-size:13px}
-.switcher{display:flex;align-items:center;gap:5px;margin-top:61px;margin-left:-13px}
+.switcher{display:flex;align-items:center;gap:5px;margin-top:37px;margin-left:-13px}
 .switcher button{width:34px;height:40px;display:grid;place-items:center;font:28px Georgia;color:var(--tone)}
 .switcher button[data-n]:before{content:"";display:block;width:10px;height:10px;transform:rotate(45deg);border:1px solid currentColor}
 .switcher button[aria-pressed=true]:before,.switcher button:hover:before{background:var(--tone);box-shadow:0 0 13px var(--tone)}
@@ -543,8 +543,11 @@ header nav a{font-size:19px;letter-spacing:.13em;border:0;text-shadow:0 1px 3px 
  .hero .action{left:calc(var(--video-left) + var(--video-width)/2);right:auto;transform:translateX(-50%)}
 
  .hero:before{background:linear-gradient(90deg,var(--base) -5%,transparent 37% 54%,var(--base) 95%)}
- .hero .copy{left:5vw;top:calc(12.5vh + clamp(44px,4.3vw,76px));transform:none}
- .hero .title-slot{padding:0}
+ .hero .copy{left:5vw;top:calc(12.5vh + clamp(40px,3.6vw,68px));transform:none}
+ .hero .title-slot{padding:0 0 .35vw}
+ .hero #title,body[data-id="2"] .hero #title{font-size:5.3vw}
+ body[data-id="3"] .hero #title{font-size:3.55vw}
+ .hero #tag{transform-origin:left center;transform:translateY(-2px) scale(.94)}
  .hero .title-slot::before{display:none}
  .hero .title-stack{position:static}
 }
