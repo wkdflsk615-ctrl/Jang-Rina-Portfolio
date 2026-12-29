@@ -370,6 +370,12 @@ body[data-id="3"] .hero .preview{
 #swordProfile .profile-bio .crest{translate:-12.23% 0}
 #spearProfile .profile-bio .crest{translate:-8.82% 0}
 #axeProfile .profile-bio .crest{transform-origin:left 8.23%;transform:scale(1.1);translate:-.22% 0}
+@font-face{font-family:NexonLv1;src:url(assets/NEXONLv1Gothic-Bold.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:ProjectPretendard;src:url(assets/Pretendard-Medium.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:Exo2;src:url(assets/Exo2-Bold.woff2) format("woff2");font-weight:700;font-display:swap}
+.character-profile :is(.profile-bio h3,.sheet h3){font-family:NexonLv1,sans-serif;font-weight:700}
+.character-profile :is(.profile-bio dl,.skill-text){font-family:ProjectPretendard,sans-serif;font-weight:500}
+.character-profile .attributes :is(span,small){font-family:Exo2,sans-serif;font-weight:700;font-variant-numeric:tabular-nums}
 .profile-bio h3{font:500 clamp(18px,1.5vw,24px)/1.4 Batang,serif;margin:16px 0 0}
 .profile-bio dl{display:grid;grid-template-columns:minmax(0,1fr);margin:10px 0 0;border-top:1px solid color-mix(in srgb,var(--accent) 35%,transparent)}
 .profile-bio dt{line-height:1.5;color:var(--accent);font-size:12px;margin-top:17px;letter-spacing:.1em}
@@ -663,7 +669,7 @@ body[data-id="3"] #title{left:-.042em;text-indent:.028em}
   <div>체력 <span>74</span></div>
  </div>
  <div class="techniques">
-  <h4>검술 스킬</h4>
+  <h4>스킬 정보</h4>
   <div class="skills">
    <button aria-pressed="true" data-description="단숨에 거리를 좁히며 적을 벤다."><svg viewBox="-4 0 150 150" aria-hidden="true">
      <path opacity=".45" d="M21 62Q69 52 110 23L74 56Q50 65 21 62M86 118Q108 87 119 41Q119 94 86 118M101 63L113 38Q116 80 68 94Z"/>
@@ -722,7 +728,7 @@ body[data-id="3"] #title{left:-.042em;text-indent:.028em}
   <div>체력 <span>82</span></div>
  </div>
  <div class="techniques">
-  <h4>창술 스킬</h4>
+  <h4>스킬 정보</h4>
   <div class="skills">
    <button aria-pressed="true" data-description="한 걸음 파고들며 창끝으로 빈틈을 찌른다."><svg viewBox="-3 -16 144 144" aria-hidden="true">
      <path opacity=".46" d="M17 19L108 12 48 24 65 36 35 24ZM14 78L62 32 78 36ZM51 114L94 46 104 87 113 28 104 114 91 66Z"/>
@@ -769,7 +775,7 @@ body[data-id="3"] #title{left:-.042em;text-indent:.028em}
   <div>체력 <span>96</span></div>
  </div>
  <div class="techniques">
-  <h4>도끼 스킬</h4>
+  <h4>스킬 정보</h4>
   <div class="skills">
    <button aria-pressed="true" data-description="도끼로 땅을 내리쳐 앞쪽의 적을 띄운다."><svg viewBox="18 97 1140 1140" aria-hidden="true">
      <path d="M317 525L336 280 343 472ZM377 456L400 157 410 406ZM446 425L458 242 465 382Z"/>
