@@ -35,6 +35,18 @@
       // Keep the matte soft but sample leaf detail directly from the native image.
       const leaves=surface.getContext("2d");
       leaves.drawImage(matte,0,0,w,h);
+      // Terrace crowns in native image coordinates. Leave the colonnade,
+      // parapet, finials and both small domes outside the moving region.
+      const terrace=new Path2D(
+        'M34 119L47 96L71 85L99 96L116 111L125 133L108 139L97 132L84 142L74 129L58 142L54 120Z '+
+        'M188 219L208 201L234 184L246 163L264 151L287 138L305 113L330 125L353 118L382 143L412 132L434 142L454 131L482 145L499 173L523 182L518 220L507 233L437 231L425 194L415 221L396 232L339 230L331 208L317 199L308 185L298 199L280 213L277 228L257 227L240 200L220 218L215 226Z '+
+        'M539 100L552 82L575 60L598 80L622 64L647 70L674 62L688 86L675 113L648 133L606 134L580 123Z');
+      leaves.save();
+      leaves.translate(1900,785-topRow);
+      leaves.filter='blur(3px)';
+      leaves.fillStyle='#fff';
+      leaves.fill(terrace);
+      leaves.restore();
       const weights=leaves.getImageData(0,0,w,h).data;
       leaves.drawImage(palace,0,-topRow);
       const src=leaves.getImageData(0,0,w,h).data;
