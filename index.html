@@ -975,7 +975,7 @@ works.forEach(([name,file,focus],i)=>{
   glow.muted=glow.loop=glow.playsInline=true;
   glow.setAttribute("aria-hidden","true");
   glow.preload="none";
-  glow.src="assets/sword-aurora.mp4";
+  glow.src="assets/sword-aurora.mp4?v=2";
   card.querySelector("img").after(glow);
   new IntersectionObserver(([entry])=>entry.isIntersecting?play(glow):glow.pause()).observe(card);
  }
