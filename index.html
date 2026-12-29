@@ -13,6 +13,7 @@
 <style>
 @font-face{font-family:Cinzel;src:url(assets/Cinzel.ttf)}
 @font-face{font-family:Raj;src:url(assets/Rajdhani.ttf)}
+@font-face{font-family:SCoreDream;src:url(assets/S-CoreDream-6Bold.woff) format("woff");font-weight:700;font-display:swap}
 *{box-sizing:border-box}
 body{--base:#060d16;--panel:#102036;--tone:#89ceff;--solid:#165991;--glow:#234d75;margin:0;background:var(--base);color:#fff;font:16px/1.7 "Malgun Gothic",sans-serif;word-break:keep-all}
 body[data-id="1"]{--base:#140e07;--panel:#302113;--tone:#ffd16a;--solid:#925810;--glow:#754815}
@@ -551,7 +552,7 @@ header nav a{letter-spacing:.13em;border:0;text-shadow:0 1px 3px #000,0 0 8px #0
 }
 .hero .action{translate:calc(1vw + 2px) 0;top:min(calc(var(--split) + 39px),calc(100% - var(--action-height,180px) - clamp(41px,5svh,56px)))}
 .hero .action .cta{top:0;width:fit-content;max-width:100%;margin-inline:auto;padding:11px clamp(12px,1.1vw,22px);line-height:1.2}
-.hero .action .cta strong{font:inherit;font-size:calc(1em - 2px);line-height:calc(1.2em + 2.4px);position:relative;top:.09em}
+.hero .action .cta strong{font:700 calc(1em - 7px)/calc(1.2em + 8.4px) SCoreDream,sans-serif;position:relative;top:.09em}
 .hero .action .summary{width:100%;text-align:left;text-wrap:pretty;word-break:keep-all}
 @media(max-width:950px){.hero .copy{left:3vw}}
 @media(max-width:760px){
