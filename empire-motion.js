@@ -21,31 +21,42 @@
   // sample pixels inside the foliage matte, never translate a cutout.
   function prepareBreeze(){
     const matte=new Image();
-    matte.onload=()=>{
-      const w=2000,h=460;
-      const leaves=layer(h/2);
-      leaves.drawImage(matte,0,0,1000,h/2);
+    const palace=photo.cloneNode();
+    matte.onload=async()=>{
+      await palace.decode();
+      const w=palace.naturalWidth,scale=w/2000;
+      const topRow=Math.round(340*scale),h=palace.naturalHeight-topRow;
+      const surface=document.createElement('canvas');
+      surface.width=w;
+      surface.height=palace.naturalHeight;
+      surface.className='empire-motion empire-foliage';
+      surface.setAttribute('aria-hidden','true');
+      ctx.canvas.after(surface);
+      // Keep the matte soft but sample leaf detail directly from the native image.
+      const leaves=surface.getContext("2d");
+      leaves.drawImage(matte,0,0,w,h);
       const weights=leaves.getImageData(0,0,w,h).data;
-      leaves.drawImage(photo,0,-170,1000,400);
+      leaves.drawImage(palace,0,-topRow);
       const src=leaves.getImageData(0,0,w,h).data;
+      leaves.clearRect(0,0,w,surface.height);
       const frame=leaves.createImageData(w,h),out=frame.data;
       const pixels=[];
       for(let i=0;i<w*h;i++){
         if(weights[4*i]<12)continue;
         pixels.push(i);
-        out[4*i+3]=Math.min(255,weights[4*i]*2);
+        out[4*i+3]=Math.min(255,weights[4*i]*4);
       }
       const active=Uint32Array.from(pixels);
       foliage=t=>{
         for(const i of active){
-          const x=i%w,y=(i/w)|0;
+          const col=i%w,row=(i/w)|0,x=col/scale,y=row/scale;
           const phase=t*1.36-x*.008+y*.009;
           const gust=.76+.21*sin(.81*t-.005*x);
           const sway=gust*(2.35*sin(phase)+.87*sin(1.9*t-.031*x+.035*y));
           const flutter=sin(3.5*t-.095*x-.13*y);
-          const strength=weights[4*i]/255;
-          const u=Math.max(0,Math.min(w-1.01,x-strength*(sway+.48*flutter)));
-          const v=Math.max(0,Math.min(h-1.01,y+strength*(.42*cos(phase)+.27*flutter)));
+          const strength=scale*weights[4*i]/255;
+          const u=Math.max(0,Math.min(w-1.01,col-strength*(sway+.48*flutter)));
+          const v=Math.max(0,Math.min(h-1.01,row+strength*(.42*cos(phase)+.27*flutter)));
           const j=((v|0)*w+(u|0))*4,dx=u-(u|0),dy=v-(v|0);
           const edge=Math.min(1,weights[j]/100);
           for(let c=0;c<3;c++){
@@ -56,8 +67,7 @@
             out[k]=src[k]+edge*(top+dy*(bottom-top)-src[k]);
           }
         }
-        leaves.putImageData(frame,0,0);
-        ctx.drawImage(leaves.canvas,0,170,1000,h/2);
+        leaves.putImageData(frame,0,topRow);
       };
     };
     matte.src='assets/empire-leaves.png';

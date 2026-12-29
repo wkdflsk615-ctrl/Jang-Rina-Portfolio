@@ -562,6 +562,11 @@ body[data-id="2"] #title{left:-.045em}
 body[data-id="3"] #title{left:-.042em;text-indent:.028em}
 </style>
 <style>
+.music-control{position:relative}
+#musicVolume{position:absolute;right:100%;top:0;height:40px;width:clamp(72px,13vw,138px);margin:0;cursor:pointer;accent-color:var(--tone);filter:drop-shadow(0 1px 3px #000);opacity:0;pointer-events:none;clip-path:inset(0 0 0 100%);transition:clip-path .2s ease,opacity .15s}
+.music-control:hover #musicVolume,.music-control:has(:focus-visible) #musicVolume,#musicVolume:active{opacity:1;pointer-events:auto;clip-path:inset(0)}
+@media(min-width:621px) and (max-width:1450px){#musicVolume{width:clamp(62px,calc(10vw - 10px),116px)}}
+@media(max-width:620px){#musicVolume{width:clamp(78px,calc(92vw - 190px),128px)}}
 .site-tools{display:flex;align-self:center;justify-self:end;gap:6px}
 .site-tools button{display:grid;place-items:center;width:40px;height:40px;padding:0;color:white}
 .site-tools button:hover{color:var(--tone)}
@@ -573,7 +578,10 @@ body[data-id="3"] #title{left:-.042em;text-indent:.028em}
 <body id="top">
 <header class="wrap"><a class="brand" href="#top"><span class="brand-name"><span class="brand-role">ANIMATOR</span>JANG RINA</span></a><nav><a href="#top">Home</a><a href="#work">Work</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
 <div class="site-tools">
+ <div class="music-control">
  <button id="musicToggle" aria-label="배경음악 켜기" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="on" d="M16 8q4 4 0 8m3-11q7 7 0 14"/><path class="off" d="m16 10 5 5m0-5-5 5"/></svg></button>
+ <input id="musicVolume" type="range" min="0" max="100" value="100" aria-label="배경음악 음량">
+ </div>
  <button id="screenToggle" aria-label="전체화면" title="전체화면" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="off" d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/><path class="on" d="M9 4v5H4m16 0h-5V4m0 16v-5h5M4 15h5v5"/></svg></button>
 </div></header>
 <audio id="siteMusic" src="assets/realm-of-valor.m4a" loop preload="auto"></audio>
@@ -1174,9 +1182,19 @@ function setupMotionChoices(i){
 $("#animationView").onclick=openAnimation;
 const music=$('#siteMusic'), musicToggle=$('#musicToggle'), screenToggle=$('#screenToggle');
 let musicEnabled=true;
+const volumeBar=$('#musicVolume');
+volumeBar.oninput=()=>{
+ const level=volumeBar.valueAsNumber;
+ musicEnabled=level>0;
+ if(musicEnabled){
+  music.volume=level/100;
+  startMusic();
+ }else music.pause();
+};
 function musicState(){
  const on=!music.paused;
  musicToggle.setAttribute('aria-pressed',String(on));
+ volumeBar.value=on?Math.round(music.volume*100):0;
  musicToggle.title=on?'배경음악 끄기':'배경음악 켜기';
  musicToggle.setAttribute('aria-label',musicToggle.title);
 }
@@ -1189,7 +1207,7 @@ musicToggle.onclick=()=>{
  if(musicEnabled)startMusic();else music.pause();
 };
 function unlockMusic(e){
- if(e.target.closest('#musicToggle,#animationView,dialog'))return;
+ if(e.target.closest('.music-control,#animationView,dialog'))return;
  startMusic();
 }
 for(const event of ['click','keydown'])document.addEventListener(event,unlockMusic,true);
@@ -1722,5 +1740,5 @@ body[data-id="0"] .scene-effect,body[data-id="1"] .scene-effect{display:block}
 </script>
 <script src="axe-fog.js?v=2"></script>
 <script src="orc-motion.js"></script>
-<script src="empire-motion.js?v=12"></script>
+<script src="empire-motion.js?v=13"></script>
 </body></html>
