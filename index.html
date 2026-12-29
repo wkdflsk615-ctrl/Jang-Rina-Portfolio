@@ -126,7 +126,7 @@ body[data-id="2"] .hero h1{font-size:5vw}
 body[data-id="3"] .hero h1{font-size:3.35vw}
 .hero .label{font-size:clamp(12px,1vw,17px);letter-spacing:.13em}
 .hero .rule{display:flex;font-size:13px}
-.switcher{display:flex;align-items:center;gap:5px;margin-top:20px;margin-left:-10px}
+.switcher{display:flex;align-items:center;gap:5px;margin-top:61px;margin-left:-13px}
 .switcher button{width:34px;height:40px;display:grid;place-items:center;font:28px Georgia;color:var(--tone)}
 .switcher button[data-n]:before{content:"";display:block;width:10px;height:10px;transform:rotate(45deg);border:1px solid currentColor}
 .switcher button[aria-pressed=true]:before,.switcher button:hover:before{background:var(--tone);box-shadow:0 0 13px var(--tone)}
@@ -149,7 +149,7 @@ header nav a{font-size:13px;border:0}
 .hero:before{background:linear-gradient(#0007,transparent 20%)}
 .hero .copy{top:auto;bottom:30%;left:6%;width:90%;transform:none}
 .hero h1,body[data-id="2"] .hero h1,body[data-id="3"] .hero h1{font-size:clamp(32px,9vw,56px);margin:6px 0}
-.switcher{margin-top:4px}
+.switcher{margin-top:clamp(12px,3vh,26px)}
 .hero .action{top:72%;left:6%;width:88%;transform:none}
 .action .cta{width:100%;padding:14px 0}
 .action .summary{width:54%;padding:14px 0 0}
@@ -574,7 +574,7 @@ header nav a{font-size:19px;letter-spacing:.13em;border:0;text-shadow:0 1px 3px 
  .hero .art-window{translate:-5vw 0;mask-image:linear-gradient(90deg,black 85%,transparent)}
 }
 /* Compensate for the left bearings of Cinzel S, G, E and T. */
-.hero #title{margin:0 0 -.1em;position:relative;left:-.05em}
+.hero #title{margin:0;position:relative;left:-.05em}
 body[data-id="2"] #title{left:-.045em}
 body[data-id="3"] #title{left:-.042em;text-indent:.028em}
 </style>
