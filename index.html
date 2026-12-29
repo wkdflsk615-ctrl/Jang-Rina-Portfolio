@@ -561,9 +561,22 @@ header nav a{letter-spacing:.13em;border:0;text-shadow:0 1px 3px #000,0 0 8px #0
 body[data-id="2"] #title{left:-.045em}
 body[data-id="3"] #title{left:-.042em;text-indent:.028em}
 </style>
-</head>
+<style>
+.site-tools{display:flex;align-self:center;justify-self:end;gap:6px}
+.site-tools button{display:grid;place-items:center;width:40px;height:40px;padding:0;color:white}
+.site-tools button:hover{color:var(--tone)}
+.site-tools svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 1px 3px #000)}
+.site-tools [aria-pressed=true] .off,.site-tools [aria-pressed=false] .on{display:none}
+@media(min-width:621px) and (max-width:850px){header nav{gap:4vw}.site-tools{gap:0}}
+@media(max-width:620px){.site-tools{position:absolute;right:0;top:-12px}header nav{margin-top:6px}.site-tools svg{width:21px}}
+</style></head>
 <body id="top">
-<header class="wrap"><a class="brand" href="#top"><span class="brand-name"><span class="brand-role">ANIMATOR</span>JANG RINA</span></a><nav><a href="#top">Home</a><a href="#work">Work</a><a href="#about">About</a><a href="#contact">Contact</a></nav></header>
+<header class="wrap"><a class="brand" href="#top"><span class="brand-name"><span class="brand-role">ANIMATOR</span>JANG RINA</span></a><nav><a href="#top">Home</a><a href="#work">Work</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
+<div class="site-tools">
+ <button id="musicToggle" aria-label="배경음악 켜기" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="on" d="M16 8q4 4 0 8m3-11q7 7 0 14"/><path class="off" d="m16 10 5 5m0-5-5 5"/></svg></button>
+ <button id="screenToggle" aria-label="전체화면" title="전체화면" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="off" d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/><path class="on" d="M9 4v5H4m16 0h-5V4m0 16v-5h5M4 15h5v5"/></svg></button>
+</div></header>
+<audio id="siteMusic" src="assets/realm-of-valor.m4a" loop preload="auto"></audio>
 <main>
 <section class="hero">
 <div class="art-window"><img id="scene" alt=""><video id="storm" muted playsinline loop poster="assets/sword-background.png" src="assets/sword-locks-separated.mp4"></video><canvas id="chestCanvas" aria-hidden="true"></canvas></div>
@@ -1084,7 +1097,7 @@ function addSpearLights(card){
  const rand=()=>((seed=seed*16807%2147483647)/2147483647);
  const lights=Array.from({length:156},(_,i)=>({
   x:rand()*320,start:rand(),speed:18+rand()*24,
-  size:.45+rand()*1.05,tail:i<31?52+rand()*105:0
+  size:.75+rand()*1.65,tail:i<31?82+rand()*147:0
  }));
  function halo(x,y,r,a){
   const g=ctx.createRadialGradient(x,y,0,x,y,r);
@@ -1102,7 +1115,7 @@ function addSpearLights(card){
   ctx.clearRect(0,0,320,360);
   halo(160,352,188,.45);
   for(const {x,start,speed,size,tail} of lights){
-   const y=360-(start*520+t*speed)%520;
+   const y=360-(start*600+t*speed)%600;
    const a=.55+.35*Math.sin(t*1.65+start*78);
    if(tail){
     const g=ctx.createLinearGradient(0,y,0,y+tail);
@@ -1110,10 +1123,10 @@ function addSpearLights(card){
     g.addColorStop(1,'#ffab1100');
     ctx.fillStyle=g;
     ctx.globalAlpha=a*.15;
-    ctx.fillRect(x-2,y,4,tail);
+    ctx.fillRect(x-4,y,8,tail);
     ctx.globalAlpha=a*.76;
-    ctx.fillRect(x-.48,y,.96,tail);
-    halo(x,y,6,a*.55);
+    ctx.fillRect(x-.85,y,1.7,tail);
+    halo(x,y,11,a*.75);
    }
    ctx.globalAlpha=a;
    ctx.fillStyle='#fff0b8';
@@ -1159,7 +1172,45 @@ function setupMotionChoices(i){
  }
 }
 $("#animationView").onclick=openAnimation;
+const music=$('#siteMusic'), musicToggle=$('#musicToggle'), screenToggle=$('#screenToggle');
+let musicEnabled=true;
+function musicState(){
+ const on=!music.paused;
+ musicToggle.setAttribute('aria-pressed',String(on));
+ musicToggle.title=on?'배경음악 끄기':'배경음악 켜기';
+ musicToggle.setAttribute('aria-label',musicToggle.title);
+}
+function startMusic(){
+ if(musicEnabled&&!modal.open&&music.paused)play(music);
+}
+music.onplay=music.onpause=musicState;
+musicToggle.onclick=()=>{
+ musicEnabled=music.paused;
+ if(musicEnabled)startMusic();else music.pause();
+};
+function unlockMusic(e){
+ if(e.target.closest('#musicToggle,#animationView,dialog'))return;
+ startMusic();
+}
+for(const event of ['click','keydown'])document.addEventListener(event,unlockMusic,true);
+musicState();
+startMusic();
+function screenState(){
+ const on=!!document.fullscreenElement;
+ screenToggle.setAttribute('aria-pressed',String(on));
+ screenToggle.title=on?'전체화면 종료':'전체화면';
+ screenToggle.setAttribute('aria-label',screenToggle.title);
+}
+document.addEventListener('fullscreenchange',screenState);
+screenToggle.onclick=async()=>{
+ try{
+  if(document.fullscreenElement)await document.exitFullscreen();
+  else await document.documentElement.requestFullscreen();
+ }catch{screenToggle.title='이 브라우저에서는 전체화면을 사용할 수 없습니다';}
+};
 function openAnimation(){
+ music.pause();
+ film.muted=false;
  resumeWork=!workVideo.paused;
  workVideo.pause();
  resume=!preview.paused;preview.pause();storm.pause();
@@ -1169,7 +1220,7 @@ function openAnimation(){
  film.src=movie(active);film.poster=still(active);modal.showModal();play(film);
 }
 $('dialog button').onclick=()=>modal.close();
-modal.onclose=()=>{film.pause();if(resumeWork&&workVisible)play(workVideo);if(resume)play(preview);if(!active&&!reduced)play(storm)};
+modal.onclose=()=>{film.pause();startMusic();if(resumeWork&&workVisible)play(workVideo);if(resume)play(preview);if(!active&&!reduced)play(storm)};
 show(Number(firstProject)-1);
 if(new URLSearchParams(location.search).get("view")==="profile"){
  window.addEventListener("pageshow",()=>{
