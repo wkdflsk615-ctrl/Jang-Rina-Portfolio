@@ -552,8 +552,8 @@ header nav a{font-size:19px;letter-spacing:.13em;border:0;text-shadow:0 1px 3px 
  .hero{--original-width:min(38vw,68vh);--video-width:min(43vw,79vh);--video-left:calc(100% - 24.5vw - var(--original-width)/2)}
 }
 .hero .action{translate:calc(1vw + 2px) 0;top:min(calc(var(--split) + 39px),calc(100% - var(--action-height,180px) - clamp(41px,5svh,56px)))}
-.hero .action .cta{top:0;width:fit-content;max-width:100%;margin-inline:auto;padding:11px clamp(12px,1.1vw,22px);line-height:1.2}
-.hero .action .cta strong{font:700 calc(1em - 7px)/calc(1.2em + 8.4px) SCoreDream,sans-serif;translate:0 1px}
+.hero .action .cta{top:0;width:fit-content;max-width:100%;margin-inline:auto;--pad:clamp(12px,1.1vw,22px);padding:11px calc(var(--pad) + 6px) 11px var(--pad);left:3px;line-height:1.2}
+.hero .action .cta strong{font:700 calc(1em - 7px)/calc(1.2em + 8.4px) SCoreDream,sans-serif}
 .hero .action .summary{width:100%;text-align:left;text-wrap:pretty;word-break:keep-all}
 @media(max-width:950px){.hero .copy{left:3vw}}
 @media(max-width:760px){
