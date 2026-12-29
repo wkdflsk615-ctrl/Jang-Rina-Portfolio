@@ -90,10 +90,10 @@
     // Trace both sides in the 1600px reference, relative to the central crop.
     // Close outside the frame so feathering never darkens its top edge.
     const skyArea=new Path2D(
-      'M-550 -80H331V7L329 30L321 34Q302 51 304 65L303 79'+
-      'C251 97 232 128 220 165L216 169L219 188L215 191'+
-      'Q209 175 199 172L196 161L193 172Q173 178 173 204L167 213L170 221V266'+
-      'H127V200L131 192L119 162L106 186L104 265L98 292L76 272L65 290'+
+      'M-550 -80H331V7L330 14L332 18L330 30L322 34Q312 43 309 54L305 60V76L302 81'+
+      'C265 94 234 119 221 165L217 169L219 183L222 190L215 193'+
+      'Q210 177 199 173L196 161L194 173Q179 176 174 191L175 204L168 210V218L171 220V266'+
+      'H127V205L130 201L129 188L125 183L124 177L120 172L119 162L116 173L111 179L110 186L106 190L108 201L105 207L105 256L101 265L98 292L76 272L65 290'+
       'L43 299L29 286L17 300L10 325L-20 316L-60 252L-96 258L-152 216'+
       'L-200 250L-266 318L-298 316L-350 294L-370 272L-390 270L-410 302L-480 338H-550Z '+
       'M336 -80H1200V240L1090 234L1054 224L1044 196L1032 226L974 248L940 252'+
@@ -103,29 +103,53 @@
       'V314H521L520 263L512 251L505 244V224Q502 207 484 203L480 191'+
       'L477 204Q464 206 459 218Q467 201 445 190L450 181V168L445 165'+
       'C430 117 397 93 365 82L361 77V62Q359 48 346 35L338 31L336 7Z');
-    // Feather the traveling texture separately so its cutout never reads as a second skyline.
-    function traceSky(radius){
-      mask.clearRect(0,0,1000,210);
-      mask.save();
-      mask.scale(.625,.625);
-      mask.translate(480,0);
-      mask.fill(skyArea);
-      mask.globalCompositeOperation='destination-out';
-      mask.lineJoin='round';
-      const smooth=x=>x*x*(3-2*x);
-      for(let d=radius;d>0;d--){
-        mask.globalAlpha=1-smooth((d-1)/radius)/smooth(d/radius);
-        mask.lineWidth=d*2;
-        mask.stroke(skyArea);
-      }
-      mask.restore();
+    // Only the fixed destination follows the skyline. Moving a cutout of
+    // the photo would repeat the silhouette at every cloud offset.
+    mask.save();
+    mask.scale(.625,.625);
+    mask.translate(480,0);
+    mask.fill(skyArea);
+    mask.globalCompositeOperation='destination-out';
+    mask.lineJoin='round';
+    for(const [width,alpha] of [[18,.09],[14,.16],[10,.28],[7,.42],[4,.65],[2,1]]){
+      mask.globalAlpha=alpha;
+      mask.lineWidth=width;
+      mask.stroke(skyArea);
     }
-    traceSky(32);
+    mask.restore();
     cloudsOnly=layer(210);
     cloudsOnly.drawImage(photo,0,0,1000,400);
-    cloudsOnly.globalCompositeOperation='destination-in';
-    cloudsOnly.drawImage(mask.canvas,0,0,1000,210);
-    traceSky(5);
+    // Extend sky behind occluders once, before animation. Average nearby
+    // sky samples so a displaced tower cannot leave a bright or dark rim.
+    const {width,height}=mask.canvas;
+    const matte=mask.getImageData(0,0,width,height).data;
+    const texture=cloudsOnly.getImageData(0,0,width,height);
+    const pixels=texture.data;
+    for(let y=0;y<height;y++){
+      const row=y*width;
+      const clear=x=>matte[4*(row+x)+3]===255;
+      for(let x=0;x<width;){
+        if(clear(x)){x++;continue;}
+        const start=x;
+        while(x<width&&!clear(x))x++;
+        if(start===0&&x===width)continue;
+        for(let c=0;c<3;c++){
+          const sample=(i,step)=>{
+            let sum=0,n=0;
+            while(i>=0&&i<width&&n<12&&clear(i)){
+              sum+=pixels[4*(row+i)+c];n++;i+=step;
+            }
+            return n?sum/n:null;
+          };
+          const left=sample(start-1,-1),right=sample(x,1);
+          for(let j=start;j<x;j++){
+            const u=(j-start+1)/(x-start+1);
+            pixels[4*(row+j)+c]=(left??right)*(1-u)+(right??left)*u;
+          }
+        }
+      }
+    }
+    cloudsOnly.putImageData(texture,0,0);
     prepareBreeze();
     // Tile a translucent, multi-scale cloud bank over the mountain air only.
     mist=layer(80);
@@ -164,7 +188,10 @@
     sky.globalCompositeOperation='destination-in';
     sky.drawImage(mask.canvas,0,0,1000,210);
     sky.globalCompositeOperation='source-over';
+    ctx.save();
+    ctx.globalAlpha=.55;
     ctx.drawImage(sky.canvas,0,0,1000,240);
+    ctx.restore();
   }
   const bank=layer(80);
   function drift(x,y,w,h,speed,t,opacity){
