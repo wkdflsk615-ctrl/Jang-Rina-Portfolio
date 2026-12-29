@@ -1554,23 +1554,16 @@ if(new URLSearchParams(location.search).get("view")==="profile"){
 (function(){
  const hero=document.querySelector('.hero'), action=hero.querySelector('.action');
  const summary=action.querySelector('.summary');
- // Center the rendered lines without changing their wrapping or left alignment.
- function centerSummary(){
-  const range=document.createRange();
-  let left=Infinity,right=-Infinity;
-  for(const block of summary.children){
-   range.selectNodeContents(block);
-   for(const line of range.getClientRects()){
-    left=Math.min(left,line.left);
-    right=Math.max(right,line.right);
-   }
-  }
-  const box=summary.getBoundingClientRect();
-  if(right>=left)summary.style.translate=(box.left+box.right-left-right)/2+'px 0';
+ const button=action.querySelector('.cta');
+ function alignSummary(){
+  const offset=button.getBoundingClientRect().left-action.getBoundingClientRect().left;
+  summary.style.paddingRight=innerWidth<=760?Math.max(0,offset)+"px":"";
+  summary.style.translate=(offset-summary.clientLeft-parseFloat(getComputedStyle(summary).paddingLeft))+'px -9px';
  }
- new ResizeObserver(centerSummary).observe(summary);
- new MutationObserver(centerSummary).observe(summary,{childList:true,subtree:true,characterData:true});
- document.fonts.ready.then(centerSummary);
+ const alignment=new ResizeObserver(alignSummary);
+ alignment.observe(button);
+ alignment.observe(action);
+ alignSummary();
  function updatePreviewPosition(){hero.style.setProperty('--action-height',action.offsetHeight+'px')}
  new ResizeObserver(updatePreviewPosition).observe(action);
  updatePreviewPosition();
