@@ -341,7 +341,7 @@ body[data-id="3"] .hero .preview{filter:brightness(.88) saturate(.88)}
 #work .tile .crest{top:58.5%;height:19%}
 #work .tile:nth-child(3) .crest{transform:scale(1.217)}
 .tile .greataxe-mist,.tile .sword-aurora,.tile .spear-lights,.tile .empire-waves{position:absolute;bottom:0;left:0;width:100%;height:54%;object-fit:fill;mix-blend-mode:screen;pointer-events:none;z-index:-1}
-.tile .greataxe-mist{object-fit:cover;mask-image:linear-gradient(transparent,#000 18%)}
+.tile .greataxe-mist{object-fit:cover;height:116%;bottom:4%;mask-image:linear-gradient(transparent 55%,#000 72% 87%,transparent)}
 .tile .spear-lights,.tile .empire-waves{mask-image:linear-gradient(transparent,#000 29%)}
 #work .tile img{
  height:var(--zoom);top:calc(-1 * var(--crop));
@@ -1506,6 +1506,24 @@ if(new URLSearchParams(location.search).get("view")==="profile"){
 <script>
 (function(){
  const hero=document.querySelector('.hero'), action=hero.querySelector('.action');
+ const summary=action.querySelector('.summary');
+ // Center the rendered lines without changing their wrapping or left alignment.
+ function centerSummary(){
+  const range=document.createRange();
+  let left=Infinity,right=-Infinity;
+  for(const block of summary.children){
+   range.selectNodeContents(block);
+   for(const line of range.getClientRects()){
+    left=Math.min(left,line.left);
+    right=Math.max(right,line.right);
+   }
+  }
+  const box=summary.getBoundingClientRect();
+  if(right>=left)summary.style.translate=(box.left+box.right-left-right)/2+'px 0';
+ }
+ new ResizeObserver(centerSummary).observe(summary);
+ new MutationObserver(centerSummary).observe(summary,{childList:true,subtree:true,characterData:true});
+ document.fonts.ready.then(centerSummary);
  function updatePreviewPosition(){hero.style.setProperty('--action-height',action.offsetHeight+'px')}
  new ResizeObserver(updatePreviewPosition).observe(action);
  updatePreviewPosition();
