@@ -481,13 +481,15 @@ body[data-id="3"] .hero .preview{filter:brightness(.88) saturate(.88)}
 #axeProfile .skills button:is(:hover,[aria-pressed=true]) svg{background:radial-gradient(#49834c,#09261d);border-color:#ebd58c;box-shadow:0 0 14px #abff7245}
 .work-feature{display:grid;grid-template-columns:2.2fr 1fr;align-items:stretch;--work-gap:clamp(22px,2.5vw,28px);gap:var(--work-gap);margin-top:32px;scroll-margin-top:28px}
 .work-player{position:relative;align-self:start;min-width:0}
-.work-audio{position:absolute;right:12px;bottom:12px;display:flex;align-items:center;background:#03070bba;border-radius:22px;padding-right:14px;gap:2px;transition:opacity .18s}
+.work-audio{position:absolute;right:12px;bottom:12px;display:flex;align-items:center;background:#03070bba;border-radius:22px;flex-direction:row-reverse;transition:opacity .18s}
 .work-audio button{display:grid;place-items:center;width:42px;height:42px;padding:0;color:white}
 .work-audio svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .work-audio [aria-pressed=true] .off,.work-audio [aria-pressed=false] .on{display:none}
-.work-audio input{width:clamp(76px,9vw,115px);accent-color:var(--tone);cursor:pointer;margin:0}
+.work-audio input{width:clamp(76px,9vw,115px);accent-color:var(--tone);cursor:pointer;margin:0 0 0 14px}
 @media(hover:hover){
- .work-player:not(.active) .work-audio:not(:has(:focus-visible,:active)){opacity:0;pointer-events:none}
+ .work-audio input{min-width:0;transition:width .18s,opacity .15s,margin .18s}
+ .work-audio:not(:hover,:has(:focus-visible,:active)) input{width:0;margin:0;opacity:0;pointer-events:none}
+ .work-player:not(.active) .work-audio:not(:hover,:has(:focus-visible,:active)){opacity:0;pointer-events:none}
 }
 #workVideo{pointer-events:none;display:block;width:100%;aspect-ratio:16/9;background:#000;outline:1px solid #ffffff30}
 .work-meta::before{
