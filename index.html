@@ -340,7 +340,8 @@ body[data-id="3"] .hero .preview{filter:brightness(.88) saturate(.88)}
 #work .tile strong{top:80%;font-size:max(9px,8.4cqw)}
 #work .tile .crest{top:58.5%;height:19%}
 #work .tile:nth-child(3) .crest{transform:scale(1.217)}
-.tile .sword-aurora,.tile .spear-lights,.tile .empire-waves{position:absolute;bottom:0;left:0;width:100%;height:54%;object-fit:fill;mix-blend-mode:screen;pointer-events:none;z-index:-1}
+.tile .greataxe-mist,.tile .sword-aurora,.tile .spear-lights,.tile .empire-waves{position:absolute;bottom:0;left:0;width:100%;height:54%;object-fit:fill;mix-blend-mode:screen;pointer-events:none;z-index:-1}
+.tile .greataxe-mist{object-fit:cover;mask-image:linear-gradient(transparent,#000 18%)}
 .tile .spear-lights,.tile .empire-waves{mask-image:linear-gradient(transparent,#000 29%)}
 #work .tile img{
  height:var(--zoom);top:calc(-1 * var(--crop));
@@ -1071,13 +1072,13 @@ works.forEach(([name,file,focus],i)=>{
  card.innerHTML='<img alt="" src="'+cardImage+'" style="object-position:var(--focus,'+cardFocus+'%) center">'+arms[i]+'<strong>'+(i===3?'Empire':name)+'</strong>';
  if(i===1&&!reduced)addSpearLights(card);
  if(i===3&&!reduced)addEmpireWaves(card);
- if(i===0&&!reduced){
+ if((i===0||i===2)&&!reduced){
   const glow=document.createElement("video");
-  glow.className="sword-aurora";
+  glow.className=i===2?"greataxe-mist":"sword-aurora";
   glow.muted=glow.loop=glow.playsInline=true;
   glow.setAttribute("aria-hidden","true");
   glow.preload="none";
-  glow.src="assets/sword-aurora.mp4?v=2";
+  glow.src=i===2?"assets/greataxe-mist.mp4":"assets/sword-aurora.mp4?v=2";
   card.querySelector("img").after(glow);
   new IntersectionObserver(([entry])=>entry.isIntersecting?play(glow):glow.pause()).observe(card);
  }
