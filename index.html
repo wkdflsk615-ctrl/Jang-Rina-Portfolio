@@ -318,7 +318,7 @@ body[data-id="3"] .hero .preview{filter:brightness(.88) saturate(.88)}
 </style>
 <style>
 #work{scroll-margin-top:clamp(32px,5vh,48px)}
-#work .grid{width:100%;grid-template-columns:repeat(4,1fr);gap:2px}
+#work .grid{margin-bottom:clamp(44px,5vw,60px);width:100%;grid-template-columns:repeat(4,1fr);gap:2px}
 .tile{
  --cloth:#b3c6da;--ink:#101e30;position:relative;isolation:isolate;overflow:hidden;
  clip-path:polygon(0 0,100% 0,100% 86%,50% 100%,0 86%);
@@ -402,15 +402,13 @@ body[data-id="3"] .hero .preview{filter:brightness(.88) saturate(.88)}
 .sheet small{float:right;font:500 13px Raj;letter-spacing:1px}
 .attributes>div{display:flex;justify-content:space-between;align-items:center;font-size:14px;line-height:1.85;font-variant-numeric:tabular-nums}
 .attributes span{color:#c6d6e7;font-weight:bold}
-.skills{padding-block:8px 6px;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;align-items:start}
+.skills{padding-block:8px 6px;display:flex;justify-content:space-between;gap:4px;align-items:start}
 .skills button{font-size:clamp(11px,calc(1.45vw - 2px),12px);white-space:nowrap;text-align:center;padding:0}
 .skills svg{transform-origin:center;transition:transform .18s ease-out}
 @media(hover:hover){.skills button:hover svg{transform:scale(1.1)}}
 .skills button:focus-visible svg{transform:scale(1.1)}
 @media(prefers-reduced-motion:reduce){.skills svg{transition:none}}
 .skills svg{display:block;width:46px;margin:4px auto 6px;border:1px solid #8294a8;border-radius:50%;padding:5px;stroke:currentColor;stroke-width:1.6;fill:#ffffff18}
-.skills button:first-child{justify-self:start}
-.skills button:last-child{justify-self:end}
 .character-profile .skills svg{padding:2px;fill:currentColor;stroke:none}
 .skills button:is(:hover,[aria-pressed=true]) svg{color:white;border-color:#ceeaff;background:radial-gradient(#336090,#081727);box-shadow:0 0 14px #78bfff45}
 .skill-text{margin:12px 0 0;color:#b5c7da;font-size:13px;min-height:3.5em}
@@ -950,6 +948,13 @@ const arms=[
 const profiles=document.querySelectorAll('.character-profile');
 profiles.forEach(profile=>{
  const skills=profile.querySelectorAll('.skills button');
+ const centerSkill=new ResizeObserver(()=>{
+  const [first,middle,last]=skills;
+  const offset=(last.getBoundingClientRect().width-first.getBoundingClientRect().width)/4;
+  middle.style.translate=offset+"px 0";
+ });
+ centerSkill.observe(skills[0]);
+ centerSkill.observe(skills[2]);
  skills.forEach(skill=>skill.onclick=()=>{
   skills.forEach(item=>item.setAttribute('aria-pressed',item===skill));
   profile.querySelector('.skill-text').textContent=skill.dataset.description;
