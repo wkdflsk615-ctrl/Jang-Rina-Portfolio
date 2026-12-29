@@ -236,7 +236,7 @@
     for(const {sprite,x,y,w,h} of foliage){
       const phase=time*2.35-x*.025+y*.014;
       const gust=.82+.18*sin(time*1.3-x*.012);
-      const tip=Math.min(4.86,w*.2565)*gust*(sin(phase)+.22*sin(phase*2.4+y));
+      const tip=Math.min(6.56,w*.3463)*gust*(sin(phase)+.22*sin(phase*2.4+y));
       ctx.save();
       ctx.translate(x,y+h);
       ctx.transform(1,.016*sin(phase+.7),-tip/(2*h),1,0,0);
