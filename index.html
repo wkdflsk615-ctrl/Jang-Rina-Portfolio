@@ -340,8 +340,8 @@ body[data-id="3"] .hero .preview{filter:brightness(.88) saturate(.88)}
 #work .tile strong{top:80%;font-size:max(9px,8.4cqw)}
 #work .tile .crest{top:58.5%;height:19%}
 #work .tile:nth-child(3) .crest{transform:scale(1.217)}
-.tile .sword-aurora,.tile .empire-waves{position:absolute;bottom:0;left:0;width:100%;height:54%;object-fit:fill;mix-blend-mode:screen;pointer-events:none;z-index:-1}
-.tile .empire-waves{mask-image:linear-gradient(transparent,#000 29%)}
+.tile .sword-aurora,.tile .spear-lights,.tile .empire-waves{position:absolute;bottom:0;left:0;width:100%;height:54%;object-fit:fill;mix-blend-mode:screen;pointer-events:none;z-index:-1}
+.tile .spear-lights,.tile .empire-waves{mask-image:linear-gradient(transparent,#000 29%)}
 #work .tile img{
  height:var(--zoom);top:calc(-1 * var(--crop));
  mask-image:linear-gradient(black calc(var(--crop) + 95cqw),transparent calc(var(--crop) + 142cqw));
@@ -1041,6 +1041,7 @@ works.forEach(([name,file,focus],i)=>{
  const cardImage=i===2?'assets/greataxe-orc.png':still(i);
  const cardFocus=[89,20,79,46][i];
  card.innerHTML='<img alt="" src="'+cardImage+'" style="object-position:var(--focus,'+cardFocus+'%) center">'+arms[i]+'<strong>'+(i===3?'Empire':name)+'</strong>';
+ if(i===1&&!reduced)addSpearLights(card);
  if(i===3&&!reduced)addEmpireWaves(card);
  if(i===0&&!reduced){
   const glow=document.createElement("video");
@@ -1062,6 +1063,63 @@ works.forEach(([name,file,focus],i)=>{
  $('.grid').append(card);
 });
 let resume;
+function addSpearLights(card){
+ const canvas=document.createElement('canvas');
+ canvas.className='spear-lights';
+ canvas.setAttribute('aria-hidden','true');
+ canvas.width=640;
+ canvas.height=720;
+ card.querySelector('img').after(canvas);
+ const ctx=canvas.getContext('2d');
+ ctx.scale(2,2);
+ ctx.globalCompositeOperation='lighter';
+ let seed=21,frame,last=0;
+ const rand=()=>((seed=seed*16807%2147483647)/2147483647);
+ const lights=Array.from({length:156},(_,i)=>({
+  x:rand()*320,start:rand(),speed:18+rand()*24,
+  size:.45+rand()*1.05,tail:i<31?52+rand()*105:0
+ }));
+ function halo(x,y,r,a){
+  const g=ctx.createRadialGradient(x,y,0,x,y,r);
+  g.addColorStop(0,'#ffde71');
+  g.addColorStop(1,'#ff9d0000');
+  ctx.globalAlpha=a;
+  ctx.fillStyle=g;
+  ctx.fillRect(x-r,y-r,2*r,2*r);
+ }
+ function draw(now){
+  frame=requestAnimationFrame(draw);
+  if(now-last<33)return;
+  last=now;
+  const t=now/1000;
+  ctx.clearRect(0,0,320,360);
+  halo(160,352,188,.45);
+  for(const {x,start,speed,size,tail} of lights){
+   const y=360-(start*520+t*speed)%520;
+   const a=.55+.35*Math.sin(t*1.65+start*78);
+   if(tail){
+    const g=ctx.createLinearGradient(0,y,0,y+tail);
+    g.addColorStop(0,'#ffde71');
+    g.addColorStop(1,'#ffab1100');
+    ctx.fillStyle=g;
+    ctx.globalAlpha=a*.15;
+    ctx.fillRect(x-2,y,4,tail);
+    ctx.globalAlpha=a*.76;
+    ctx.fillRect(x-.48,y,.96,tail);
+    halo(x,y,6,a*.55);
+   }
+   ctx.globalAlpha=a;
+   ctx.fillStyle='#fff0b8';
+   ctx.beginPath();
+   ctx.arc(x,y,size,0,Math.PI*2);
+   ctx.fill();
+  }
+ }
+ new IntersectionObserver(([entry])=>{
+  cancelAnimationFrame(frame);
+  if(entry.isIntersecting)frame=requestAnimationFrame(draw);
+ }).observe(card);
+}
 // Add each clip URL when the individual motion exports are available.
 const motionClips={
  Sword:{걷기:null,뛰기:null,공격:null,죽기:null},
