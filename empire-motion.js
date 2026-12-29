@@ -75,30 +75,42 @@
   function prepare() {
     sky = layer(240);
     mask = layer(210);
-    // Cut out the sky before translation. Apply the same matte again at
-    // the destination so neither side of the skyline can cross the other.
-    // Trace the skyline in 800 x 320 reference coordinates, including the spire.
+    // Trace both sides in the 1600px reference, relative to the central crop.
+    // Close outside the frame so feathering never darkens its top edge.
     const skyArea=new Path2D(
-      'M-2 -2H404V5L401 16Q390 24 391 37Q357 45 348 83L343 88L338 82L331 90L323 100V131H306V94L300 81L292 94V128L287 141L278 135L270 143L253 142L242 161L230 158L210 126L192 129L164 108L140 125L107 159L91 158L65 147L55 136L45 135L35 151L0 169Z '+
-      'M409 -2H802V120L785 117L767 112L762 98L756 113L727 124L710 126L701 142H695L693 106L686 102L678 107V149L652 139L638 121L628 121L618 109L608 124L592 127L578 140L553 164L550 136H542L539 152L530 135L522 131L509 140L505 154H501L497 119L488 104L480 99L472 102L465 82Q455 48 422 37Q423 24 412 15Z');
+      'M-550 -80H331V7L329 30L321 35Q303 51 304 65V79'+
+      'C266 91 234 119 220 166L216 170L219 190L214 193'+
+      'Q211 178 199 174L196 162L193 174Q173 180 173 205L167 215L170 221V266'+
+      'H127V200L131 192L119 162L106 186L104 265L98 292L76 272L65 290'+
+      'L43 299L29 286L17 300L10 325L-20 316L-60 252L-96 258L-152 216'+
+      'L-200 250L-266 318L-298 316L-350 294L-370 272L-390 270L-410 302L-480 338H-550Z '+
+      'M336 -80H1200V240L1090 234L1054 224L1044 196L1032 226L974 248L940 252'+
+      'L922 284H910L906 212L892 204L876 214V298L824 278L796 242L776 242'+
+      'L756 218L736 248L704 254L676 280L626 328L620 272H604L600 310'+
+      'L589 310L586 283Q580 272 569 270L566 263L562 270Q546 273 540 290'+
+      'V314H521L520 263L512 251L505 244V224Q502 207 484 203L480 191'+
+      'L477 204Q464 206 459 218L461 203L446 190L450 169L445 165'+
+      'C429 118 398 92 365 82L361 77V62Q359 48 346 35L338 31L336 7Z');
+    // Vary alpha continuously with distance from the silhouette. Both the
+    // moving texture and its destination must fade before touching masonry.
     mask.save();
-    mask.scale(1.25,1.25);
+    mask.scale(.625,.625);
+    mask.translate(480,0);
     mask.fill(skyArea);
+    mask.globalCompositeOperation='destination-out';
+    mask.lineJoin='round';
+    const radius=32;
+    const smooth=x=>x*x*(3-2*x);
+    for(let d=radius;d>0;d--){
+      mask.globalAlpha=1-smooth((d-1)/radius)/smooth(d/radius);
+      mask.lineWidth=d*2;
+      mask.stroke(skyArea);
+    }
     mask.restore();
-    cloudsOnly = layer(210);
+    cloudsOnly=layer(210);
     cloudsOnly.drawImage(photo,0,0,1000,400);
-    cloudsOnly.globalCompositeOperation = 'destination-in';
-    cloudsOnly.filter="blur(14px)";
+    cloudsOnly.globalCompositeOperation='destination-in';
     cloudsOnly.drawImage(mask.canvas,0,0,1000,210);
-    cloudsOnly.filter="none";
-    const feather=layer(210);
-    feather.drawImage(mask.canvas,0,0,1000,210);
-    feather.globalCompositeOperation="destination-out";
-    feather.filter="blur(9px)";
-    feather.scale(1.25,1.25);
-    feather.lineWidth=13;
-    feather.stroke(skyArea);
-    cloudsOnly.drawImage(feather.canvas,0,0,1000,210);
     prepareBreeze();
     // Tile a translucent, multi-scale cloud bank over the mountain air only.
     mist=layer(80);
