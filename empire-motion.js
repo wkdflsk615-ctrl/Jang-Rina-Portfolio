@@ -17,6 +17,51 @@
   const {sin, cos, PI} = Math;
   const clamp = v => Math.min(1, Math.max(0, v));
   let sky, mask, cloudsOnly, foliage, mist;
+  // A continuous displacement field keeps adjacent leaves connected. Only
+  // sample pixels inside the foliage matte, never translate a cutout.
+  function prepareBreeze(){
+    const matte=new Image();
+    matte.onload=()=>{
+      const w=2000,h=460;
+      const leaves=layer(h/2);
+      leaves.drawImage(matte,0,0,1000,h/2);
+      const weights=leaves.getImageData(0,0,w,h).data;
+      leaves.drawImage(photo,0,-170,1000,400);
+      const src=leaves.getImageData(0,0,w,h).data;
+      const frame=leaves.createImageData(w,h),out=frame.data;
+      const pixels=[];
+      for(let i=0;i<w*h;i++){
+        if(weights[4*i]<12)continue;
+        pixels.push(i);
+        out[4*i+3]=Math.min(255,weights[4*i]*2);
+      }
+      const active=Uint32Array.from(pixels);
+      foliage=t=>{
+        for(const i of active){
+          const x=i%w,y=(i/w)|0;
+          const phase=t*1.36-x*.008+y*.009;
+          const gust=.76+.21*sin(.81*t-.005*x);
+          const sway=gust*(2.35*sin(phase)+.87*sin(1.9*t-.031*x+.035*y));
+          const flutter=sin(3.5*t-.095*x-.13*y);
+          const strength=weights[4*i]/255;
+          const u=Math.max(0,Math.min(w-1.01,x-strength*(sway+.48*flutter)));
+          const v=Math.max(0,Math.min(h-1.01,y+strength*(.42*cos(phase)+.27*flutter)));
+          const j=((v|0)*w+(u|0))*4,dx=u-(u|0),dy=v-(v|0);
+          const edge=Math.min(1,weights[j]/100);
+          for(let c=0;c<3;c++){
+            const a=j+c,b=a+w*4;
+            const top=src[a]+dx*(src[a+4]-src[a]);
+            const bottom=src[b]+dx*(src[b+4]-src[b]);
+            const k=i*4+c;
+            out[k]=src[k]+edge*(top+dy*(bottom-top)-src[k]);
+          }
+        }
+        leaves.putImageData(frame,0,0);
+        ctx.drawImage(leaves.canvas,0,170,1000,h/2);
+      };
+    };
+    matte.src='assets/empire-leaves.png';
+  }
   function prepare() {
     sky = layer(240);
     mask = layer(210);
@@ -44,30 +89,7 @@
     feather.lineWidth=13;
     feather.stroke(skyArea);
     cloudsOnly.drawImage(feather.canvas,0,0,1000,210);
-    // Small independent crowns and trailing vines. Exclude warm masonry by hue.
-    const leaves = layer(400);
-    leaves.drawImage(photo, 0, 0, 1000, 400);
-    const patches = [[190,230,21,20],[273,219,12,15],[307,240,22,16],
-      [391,221,34,11],[415,222,16,14],[507,191,10,12],[539,232,34,12],
-      [392,263,17,9],[337,283,19,17],[225,288,27,20],[456,360,15,23],[501,349,15,18],
-      [760,374,30,29],[843,349,22,21],[170,370,17,22],[207,372,20,14],[55,291,33,48],[91,270,13,19]];
-    // Extract only foliage pixels. Never sample the architecture during motion.
-    foliage=patches.map(([x,y,w,h])=>{
-      const sprite=document.createElement('canvas');
-      sprite.width=4*w;
-      sprite.height=4*h;
-      const brush=sprite.getContext('2d');
-      const crop=leaves.getImageData(2*(x-w),2*(y-h),sprite.width,sprite.height);
-      const rgba=crop.data;
-      for(let i=0;i<rgba.length;i+=4){
-        const u=(i/4%sprite.width)/(2*w)-1;
-        const v=Math.floor(i/4/sprite.width)/(2*h)-1;
-        const green=clamp((rgba[i+1]-.91*rgba[i])/4)*clamp((rgba[i+1]-rgba[i+2]-4)/8);
-        rgba[i+3]=255*green*clamp((1-u*u-v*v)*4);
-      }
-      brush.putImageData(crop,0,0);
-      return {sprite,x,y,w,h};
-    });
+    prepareBreeze();
     // Tile a translucent, multi-scale cloud bank over the mountain air only.
     mist=layer(80);
     let seed=813;
@@ -258,17 +280,7 @@
     ctx.globalCompositeOperation='source-over';
     flock(time+9,178,456,62,5,1);
     flock(time*.78+6,807,582,76,4,.78);
-    // Anchor each crown at its base and let gusts travel across the hillside.
-    for(const {sprite,x,y,w,h} of foliage){
-      const phase=time*2.35-x*.025+y*.014;
-      const gust=.82+.18*sin(time*1.3-x*.012);
-      const tip=Math.min(6.56,w*.3463)*gust*(sin(phase)+.22*sin(phase*2.4+y));
-      ctx.save();
-      ctx.translate(x,y+h);
-      ctx.transform(1,.016*sin(phase+.7),-tip/(2*h),1,0,0);
-      ctx.drawImage(sprite,-w,-2*h,2*w,2*h);
-      ctx.restore();
-    }
+    if(foliage)foliage(time);
   }
   function sync() {
     cancelAnimationFrame(frame);
