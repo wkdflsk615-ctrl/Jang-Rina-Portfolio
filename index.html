@@ -973,12 +973,6 @@ function addEmpireWaves(card){
  const ctx=canvas.getContext('2d');
  const tau=2*Math.PI;
  let frame,last=0;
- const g=ctx.createLinearGradient(-1,0,1,0);
- g.addColorStop(0,'#ffa63200');
- g.addColorStop(.36,'#ffad460e');
- g.addColorStop(.5,'#ffdc866b');
- g.addColorStop(.56,'#ffc45140');
- g.addColorStop(1,'#ffa63200');
  function draw(now){
   frame=requestAnimationFrame(draw);
   if(now-last<32)return;
@@ -995,28 +989,41 @@ function addEmpireWaves(card){
    ctx.fillRect(x-r,y-r,2*r,2*r);
   }
   glow(160,312,157,.38);
-  // Carry the wave phase upward along each vertical strand.
-  for(let k=0;k<7;k++){
+  for(let k=0;k<5;k++){
+   const p=(t/9+k/5)%1;
    const phase=k*2.4+t*1.3;
-   const center=y=>25+k*45+13*Math.sin(y*.021+phase)+5*Math.sin(y*.034+phase*.66);
-   const peak=360-360*((t/9+k*.38)%1);
-   const pulse=y=>.5+.5*Math.cos((y-peak)*tau/360);
-   ctx.save();
-   const scale=canvas.width/320;
-   ctx.fillStyle=g;
-   for(let y=0;y<canvas.height;y++){
-    const row=y/scale;
-    const x=center(row);
-    const light=pulse(row);
-    const width=20+20*light+6*Math.sin(row*.025+phase);
-    ctx.globalAlpha=.14+.64*light*light;
-    ctx.setTransform(width*scale,0,0,1,x*scale,y);
-    ctx.fillRect(-1,0,2,1);
+   const alpha=Math.sin(Math.PI*p)**1.5;
+   const y=388-340*p;
+   const ridge=x=>y-97*x*x+32*x*Math.cos(phase)+19*Math.sin(3.6*x+phase);
+   const width=x=>12+38*(.5+.5*Math.sin(4*x-phase));
+   // Vary the ribbon thickness along each crest.
+   for(let layer=0;layer<24;layer++){
+    const f=layer/24;
+    ctx.beginPath();
+    for(let i=0;i<=80;i++){
+     const x=i/40-1;
+     ctx.lineTo(i*4,ridge(x)+f*width(x));
+    }
+    for(let i=80;i>=0;i--){
+     const x=i/40-1;
+     ctx.lineTo(i*4,ridge(x)+(f+1/24)*width(x)+.6);
+    }
+    ctx.fillStyle='rgba(255,159,58,'+alpha*.16*(1-f)**2+')';
+    ctx.fill();
    }
-   ctx.restore();
-   const strength=Math.sin(peak*Math.PI/360)**2;
-   glow(center(peak),peak,22,.55*strength);
-   glow(center(peak),peak,4,.85*strength);
+   for(const offset of [0,1]){
+    ctx.beginPath();
+    for(let i=0;i<=80;i++){
+     const x=i/40-1;
+     ctx.lineTo(i*4,ridge(x)+offset*width(x));
+    }
+    ctx.lineWidth=offset ? .75 : 1.35;
+    ctx.strokeStyle='rgba(255,223,151,'+alpha*(offset ? .18 : .56)+')';
+    ctx.stroke();
+   }
+   const x=1.16*Math.sin(.86*t+k*3);
+   glow(160+160*x,ridge(x),21,alpha*.87);
+   glow(160+160*x,ridge(x),4,alpha);
   }
   for(let i=0;i<42;i++){
    const p=(i*.618+t/(5+i%6))%1;
