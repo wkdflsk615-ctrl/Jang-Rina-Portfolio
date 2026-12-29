@@ -340,6 +340,7 @@ body[data-id="3"] .hero .preview{filter:brightness(.88) saturate(.88)}
 #work .tile strong{top:80%;font-size:max(9px,8.4cqw)}
 #work .tile .crest{top:58.5%;height:19%}
 #work .tile:nth-child(3) .crest{transform:scale(1.217)}
+.tile .sword-aurora{position:absolute;bottom:0;left:0;width:100%;height:54%;object-fit:fill;mix-blend-mode:screen;pointer-events:none;z-index:-1}
 #work .tile img{
  height:var(--zoom);top:calc(-1 * var(--crop));
  mask-image:linear-gradient(black calc(var(--crop) + 95cqw),transparent calc(var(--crop) + 142cqw));
@@ -485,6 +486,8 @@ body[data-id="3"] .hero .preview{filter:brightness(.88) saturate(.88)}
  mask-image:linear-gradient(90deg,transparent,#0009 40%,#000 93%),linear-gradient(transparent,#0009 24%,#000 58%,#0009 85%,transparent);
  mask-composite:intersect;
 }
+body[data-id="1"] .work-meta::before{background-position:0 0;background-size:auto 104%}
+@media(max-width:900px){body[data-id="1"] .work-meta::before{background-size:cover}}
 .work-meta{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;padding:8px 0 12px;text-align:left}
 .work-meta>div{width:100%}
 .work-meta h3{font:500 clamp(26px,3vw,40px)/1.2 Cinzel,serif;margin:-2px 0 15px;text-indent:-.04em}
@@ -966,6 +969,16 @@ works.forEach(([name,file,focus],i)=>{
  const cardImage=i===2?'assets/greataxe-orc.png':still(i);
  const cardFocus=[89,20,79,46][i];
  card.innerHTML='<img alt="" src="'+cardImage+'" style="object-position:var(--focus,'+cardFocus+'%) center">'+arms[i]+'<strong>'+(i===3?'Empire':name)+'</strong>';
+ if(i===0&&!reduced){
+  const glow=document.createElement("video");
+  glow.className="sword-aurora";
+  glow.muted=glow.loop=glow.playsInline=true;
+  glow.setAttribute("aria-hidden","true");
+  glow.preload="none";
+  glow.src="assets/sword-aurora.mp4";
+  card.querySelector("img").after(glow);
+  new IntersectionObserver(([entry])=>entry.isIntersecting?play(glow):glow.pause()).observe(card);
+ }
  card.setAttribute('aria-label',name);
  if(profiles[i]) profiles[i].querySelector('.profile-bio').prepend(card.querySelector('.crest').cloneNode(true));
  card.onclick=()=>{
