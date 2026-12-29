@@ -480,7 +480,16 @@ body[data-id="3"] .hero .preview{filter:brightness(.88) saturate(.88)}
 #axeProfile .skills svg{border-color:#799f79;stroke-linejoin:round}
 #axeProfile .skills button:is(:hover,[aria-pressed=true]) svg{background:radial-gradient(#49834c,#09261d);border-color:#ebd58c;box-shadow:0 0 14px #abff7245}
 .work-feature{display:grid;grid-template-columns:2.2fr 1fr;align-items:stretch;--work-gap:clamp(22px,2.5vw,28px);gap:var(--work-gap);margin-top:32px;scroll-margin-top:28px}
-#workVideo{display:block;width:100%;aspect-ratio:16/9;background:#000;outline:1px solid #ffffff30}
+.work-player{position:relative;align-self:start;min-width:0}
+.work-audio{position:absolute;right:12px;bottom:12px;display:flex;align-items:center;background:#03070bba;border-radius:22px;padding-right:14px;gap:2px;transition:opacity .18s}
+.work-audio button{display:grid;place-items:center;width:42px;height:42px;padding:0;color:white}
+.work-audio svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.work-audio [aria-pressed=true] .off,.work-audio [aria-pressed=false] .on{display:none}
+.work-audio input{width:clamp(76px,9vw,115px);accent-color:var(--tone);cursor:pointer;margin:0}
+@media(hover:hover){
+ .work-player:not(.active) .work-audio:not(:has(:focus-visible,:active)){opacity:0;pointer-events:none}
+}
+#workVideo{pointer-events:none;display:block;width:100%;aspect-ratio:16/9;background:#000;outline:1px solid #ffffff30}
 .work-meta::before{
  content:"";position:absolute;inset:17% 0 0;z-index:-1;pointer-events:none;
  background:var(--work-art) var(--work-focus) 40% / cover no-repeat;
@@ -770,7 +779,13 @@ body[data-id="3"] #title{left:-.042em;text-indent:.028em}
  </div></div>
 </section>
 <div class="work-feature">
- <video id="workVideo" muted loop tabindex="0" playsinline preload="none" aria-labelledby="workTitle"></video>
+ <div class="work-player">
+  <video id="workVideo" muted loop playsinline disablepictureinpicture preload="none" aria-labelledby="workTitle"></video>
+  <div class="work-audio">
+   <button id="workSound" aria-label="영상 소리" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="on" d="M16 8q4 4 0 8m3-11q7 7 0 14"/><path class="off" d="m16 10 5 5m0-5-5 5"/></svg></button>
+   <input id="workVolume" type="range" min="0" max="100" value="0" aria-label="영상 음량">
+  </div>
+ </div>
  <div class="work-meta">
   <div aria-live="polite">
    <div class="label" id="workCategory"></div>
@@ -841,33 +856,40 @@ const $=s=>document.querySelector(s),preview=$('.preview'),modal=$('dialog'),fil
 const still=i=>'assets/'+works[i][1]+'.png'+(i===1||i===2?'?v=2':''),movie=i=>i===0?'assets/sword-character-v2.mp4':'assets/project-0'+(i+1)+'.mp4';
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const workVideo=$('#workVideo');
+const player=$('.work-player'),sound=$('#workSound'),levelBar=$('#workVolume');
 let controlsTimer;
-function hideWorkControls(){
- clearTimeout(controlsTimer);
- workVideo.controls=false;
-}
+function hideWorkControls(){player.classList.remove('active')}
 function showWorkControls(){
  clearTimeout(controlsTimer);
- workVideo.controls=true;
+ player.classList.add('active');
  controlsTimer=setTimeout(hideWorkControls,2000);
 }
 for(const event of ['pointerenter','pointermove','pointerdown','pointerup','keydown']){
- workVideo.addEventListener(event,showWorkControls);
+ player.addEventListener(event,showWorkControls);
 }
-workVideo.addEventListener('pointerleave',event=>{
- if(event.pointerType==='mouse')hideWorkControls();
-});
-workVideo.addEventListener('focus',()=>{
- if(workVideo.matches(':focus-visible'))showWorkControls();
-});
-workVideo.addEventListener('blur',hideWorkControls);
+player.addEventListener('pointerleave',hideWorkControls);
+function setWorkSound(on){
+ workVideo.muted=!on;
+ sound.setAttribute('aria-pressed',String(on));
+ levelBar.value=on?Math.round(workVideo.volume*100):0;
+ if(on){
+  music.pause();
+  if(workVideo.paused&&workVisible&&!modal.open)play(workVideo);
+ }else startMusic();
+}
+sound.onclick=()=>setWorkSound(workVideo.muted);
+levelBar.oninput=()=>{
+ const value=levelBar.valueAsNumber;
+ if(value)workVideo.volume=value/100;
+ setWorkSound(value>0);
+};
 new IntersectionObserver(([entry])=>{
  if(entry.isIntersecting)workVideo.preload='metadata';
 },{rootMargin:'60px'}).observe(workVideo);
 let workVisible=false, resumeWork=false;
 function startWorkVideo(){
  if(!workVisible)return;
- workVideo.muted=true;
+ if(!workVideo.muted)setWorkSound(false);
  if(modal.open)resumeWork=true;
  else play(workVideo);
 }
@@ -879,6 +901,7 @@ new IntersectionObserver(entries=>{
   else{
    resumeWork=false;
    hideWorkControls();
+   if(!workVideo.muted)setWorkSound(false);
    workVideo.pause();
    workVideo.currentTime=0;
   }
@@ -1191,6 +1214,7 @@ volumeBar.oninput=()=>{
  musicEnabled=level>0;
  if(musicEnabled){
   music.volume=level/100;
+  if(!workVideo.muted)setWorkSound(false);
   startMusic();
  }else music.pause();
 };
@@ -1202,15 +1226,16 @@ function musicState(){
  musicToggle.setAttribute('aria-label',musicToggle.title);
 }
 function startMusic(){
- if(musicEnabled&&!modal.open&&music.paused)play(music);
+ if(musicEnabled&&workVideo.muted&&!modal.open&&music.paused)play(music);
 }
 music.onplay=music.onpause=musicState;
 musicToggle.onclick=()=>{
  musicEnabled=music.paused;
+ if(musicEnabled&&!workVideo.muted)setWorkSound(false);
  if(musicEnabled)startMusic();else music.pause();
 };
 function unlockMusic(e){
- if(e.target.closest('.music-control,#animationView,dialog'))return;
+ if(e.target.closest('.music-control,.work-audio,#animationView,dialog'))return;
  startMusic();
 }
 for(const event of ['click','keydown'])document.addEventListener(event,unlockMusic,true);
