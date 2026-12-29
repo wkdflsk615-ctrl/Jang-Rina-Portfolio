@@ -18,25 +18,32 @@
   const clamp = v => Math.min(1, Math.max(0, v));
   let sky, mask, cloudsOnly, foliage, mist;
   function prepare() {
-    sky = layer(210);
+    sky = layer(240);
     mask = layer(210);
     // Cut out the sky before translation. Apply the same matte again at
     // the destination so neither side of the skyline can cross the other.
-    const skyArea = new Path2D(
-      'M0 -20H487V36Q442 48 424 95L357 92V148L298 162L205 122L112 175L62 155L0 181Z '+
-      'M532 -20H1000V108L826 116L775 121L693 155L628 145L599 107Q581 52 532 36Z');
-    const soft = layer(210);
-    soft.filter = 'blur(18px)';
-    soft.fill(skyArea);
-    mask.drawImage(soft.canvas,0,0,1000,210);
-    mask.globalCompositeOperation = 'destination-in';
-    mask.drawImage(soft.canvas,0,0,1000,210);
-    mask.globalCompositeOperation = 'destination-in';
+    // Trace the skyline in 800 x 320 reference coordinates, including the spire.
+    const skyArea=new Path2D(
+      'M-2 -2H404V5L401 16Q390 24 391 37Q357 45 348 83L343 88L338 82L331 90L323 100V131H306V94L300 81L292 94V128L287 141L278 135L270 143L253 142L242 161L230 158L210 126L192 129L164 108L140 125L107 159L91 158L65 147L55 136L45 135L35 151L0 169Z '+
+      'M409 -2H802V120L785 117L767 112L762 98L756 113L727 124L710 126L701 142H695L693 106L686 102L678 107V149L652 139L638 121L628 121L618 109L608 124L592 127L578 140L553 164L550 136H542L539 152L530 135L522 131L509 140L505 154H501L497 119L488 104L480 99L472 102L465 82Q455 48 422 37Q423 24 412 15Z');
+    mask.save();
+    mask.scale(1.25,1.25);
     mask.fill(skyArea);
+    mask.restore();
     cloudsOnly = layer(210);
     cloudsOnly.drawImage(photo,0,0,1000,400);
     cloudsOnly.globalCompositeOperation = 'destination-in';
+    cloudsOnly.filter="blur(14px)";
     cloudsOnly.drawImage(mask.canvas,0,0,1000,210);
+    cloudsOnly.filter="none";
+    const feather=layer(210);
+    feather.drawImage(mask.canvas,0,0,1000,210);
+    feather.globalCompositeOperation="destination-out";
+    feather.filter="blur(9px)";
+    feather.scale(1.25,1.25);
+    feather.lineWidth=13;
+    feather.stroke(skyArea);
+    cloudsOnly.drawImage(feather.canvas,0,0,1000,210);
     // Small independent crowns and trailing vines. Exclude warm masonry by hue.
     const leaves = layer(400);
     leaves.drawImage(photo, 0, 0, 1000, 400);
@@ -61,17 +68,20 @@
       brush.putImageData(crop,0,0);
       return {sprite,x,y,w,h};
     });
-    // A seamless strip of lit mist, independent of the mountain silhouettes.
+    // Tile a translucent, multi-scale cloud bank over the mountain air only.
     mist=layer(80);
-    for(let i=0;i<120;i++){
-      const x=(i*137)%360, y=38+13*sin(i*17), r=12+12*(1+cos(i*7));
+    let seed=813;
+    const rand=()=>((seed=seed*16807%2147483647)/2147483647);
+    for(let i=0;i<240;i++){
+      const x=rand()*360,y=37+10*sin(x*.055)+rand()*22-11;
+      const r=4+rand()**2*31;
       for(const offset of [-360,0,360,720]){
         mist.save();
         mist.translate(x+offset,y);
-        mist.scale(r,r*.34);
+        mist.scale(r,r*.52);
         const g=mist.createRadialGradient(0,0,0,0,0,1);
-        g.addColorStop(0,'rgba(255,231,207,.25)');
-        g.addColorStop(1,'rgba(255,231,207,0)');
+        g.addColorStop(0,'rgba(255,234,208,.32)');
+        g.addColorStop(1,'rgba(255,234,208,0)');
         mist.fillStyle=g;
         mist.fillRect(-1,-1,2,2);
         mist.restore();
@@ -79,36 +89,52 @@
     }
   }
   function clouds(t) {
-    sky.clearRect(0,0,1000,210);
-    // Crossfade two drifting samples at their zero-opacity points.
-    const p=t/9%1;
-    sky.drawImage(cloudsOnly.canvas,36*p,0,1000,210);
-    sky.globalAlpha=(1-cos(2*PI*p))/2;
-    sky.drawImage(cloudsOnly.canvas,36*(p-1),0,1000,210);
+    sky.clearRect(0,0,1000,240);
+    // Blend complementary samples so neither jumps at the loop boundary.
+    const p=t/10%1;
+    sky.globalCompositeOperation='lighter';
+    sky.globalAlpha=cos(PI*p/2)**2;
+    sky.drawImage(cloudsOnly.canvas,62*p,0,1000,210);
+    sky.globalAlpha=sin(PI*p/2)**2;
+    sky.drawImage(cloudsOnly.canvas,62*(p-1),0,1000,210);
     sky.globalAlpha=1;
+    sky.globalCompositeOperation='source-over';
+    // Keep a moving layer visible right up to both sides of the dome.
+    drift(194,112,206,53,10,t,.25);
+    drift(700,133,193,51,9,t,.3);
     sky.globalCompositeOperation='destination-in';
     sky.drawImage(mask.canvas,0,0,1000,210);
     sky.globalCompositeOperation='source-over';
-    ctx.drawImage(sky.canvas,0,0,1000,210);
+    ctx.drawImage(sky.canvas,0,0,1000,240);
   }
-  const banks=[[175,181,134,28,6],[230,159,80,20,4],[105,201,96,19,7]];
+  const bank=layer(80);
+  function drift(x,y,w,h,speed,t,opacity){
+    bank.clearRect(0,0,360,80);
+    bank.drawImage(mist.canvas,2*(360-(t*speed)%360),0,720,160,0,0,360,80);
+    bank.save();
+    bank.globalCompositeOperation='destination-in';
+    bank.translate(180,40);
+    bank.scale(180,40);
+    const fade=bank.createRadialGradient(0,0,0,0,0,1);
+    fade.addColorStop(.28,'black');
+    fade.addColorStop(1,'transparent');
+    bank.fillStyle=fade;
+    bank.fillRect(-1,-1,2,2);
+    bank.restore();
+    sky.globalAlpha=opacity;
+    sky.drawImage(bank.canvas,0,0,720,160,x-w,y-h,2*w,2*h);
+    sky.globalAlpha=1;
+  }
+  const valley=new Path2D('M0 142H302V210L272 204L258 185L241 186L221 204L193 210L184 216L160 205L146 180L130 201L104 215L78 229L0 239Z');
   function mountainMist(t){
-    for(const [x,y,w,h,speed] of banks){
-      sky.clearRect(0,0,360,80);
-      sky.drawImage(mist.canvas,2*(360-(t*speed)%360),0,720,160,0,0,360,80);
-      sky.globalCompositeOperation='destination-in';
-      sky.save();
-      sky.translate(180,40);
-      sky.scale(180,40);
-      const fade=sky.createRadialGradient(0,0,0,0,0,1);
-      fade.addColorStop(0,'black');
-      fade.addColorStop(1,'transparent');
-      sky.fillStyle=fade;
-      sky.fillRect(-1,-1,2,2);
-      sky.restore();
-      sky.globalCompositeOperation='source-over';
-      ctx.drawImage(sky.canvas,0,0,720,160,x-w,y-h,2*w,2*h);
-    }
+    sky.clearRect(0,0,1000,240);
+    sky.save();
+    sky.clip(valley);
+    drift(174,181,148,33,18,t,.58);
+    drift(226,163,87,25,12,t,.42);
+    drift(105,198,98,21,22,t,.48);
+    sky.restore();
+    ctx.drawImage(sky.canvas,0,0,1000,240);
   }
   const braziers=[[467.5,181.5,1],[485.4,181.5,1.2],[532.4,180.5,.65],[551,181,.55],
     [477.6,195.5,.65],[497,263,1],[513,261,.85],[648,267,.9],[679,270,1]];
