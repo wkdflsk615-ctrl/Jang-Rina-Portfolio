@@ -335,8 +335,9 @@
     time+=Math.min(.07,(now-last)/1000);
     last=now;
     ctx.clearRect(0,0,1000,400);
-    clouds(time);
-    mountainMist(time);
+    const cloudTime = time * 1.25;
+    clouds(cloudTime);
+    mountainMist(cloudTime);
     flames(time);
     sunlight(time,light);
     ctx.globalCompositeOperation='screen';
