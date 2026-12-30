@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1672" height="941" viewBox="0 0 1672 941">
+  <defs>
+    <linearGradient id="water" x2="0" y2="1">
+      <stop offset=".43" stop-color="white" stop-opacity="0"/>
+      <stop offset=".60" stop-color="white"/>
+      <stop offset=".77" stop-color="white" stop-opacity=".75"/>
+      <stop offset=".95" stop-color="white" stop-opacity="0"/>
+    </linearGradient>
+    <mask id="shore">
+      <rect width="1672" height="941" fill="url(#water)"/>
+      <g stroke="black" stroke-width="2" stroke-linejoin="round">
+        <!-- Cuirass, belt and flared skirt -->
+        <path d="M451 380H709L726 479 699 526 689 566 692 594 708 621 724 649Q764 691 787 737L954 941H190L400 745 431 710Q466 656 500 637L543 578 555 543 540 518 519 496 486 443Z"/>
+        <!-- Bent arm, keeping the wedge of open water at the elbow -->
+        <path d="M421 378L395 404 391 414 372 430 371 437 351 451 337 460 323 479Q306 527 401 567L429 594Q441 609 452 605L473 614 490 610 497 585 488 562 453 549 445 538 405 511 397 491 419 476 461 456 487 441 511 425 543 410 555 376Z"/>
+        <!-- Far vambrace and separate fingertips -->
+        <path d="M683 382L722 391 746 429 748 442 757 462 754 467 764 489 759 493 781 523 777 528 790 538 795 548 806 548 817 560 828 561 843 580 885 655 919 688 927 697 923 705 955 739 997 765Q1000 777 977 765L953 749 990 785Q995 801 980 792L943 757 981 799Q985 812 968 803L930 765 955 799Q959 812 946 808L918 762 909 755 914 777Q911 796 901 787L886 731 886 717 874 713 855 683 801 627 765 601 744 579 731 555 702 525 680 502Z"/>
+        <!-- Sword, grip and swept guard -->
+        <path d="M325 567L347 555 367 560 502 579 525 576 557 589 700 612 1206 708 1091 693 697 630 548 604 503 604 352 582Z"/>
+        <path fill="none" stroke-width="10" d="M473 549Q495 524 521 541Q536 546 529 568L548 588M481 548Q510 545 514 591Q517 642 469 630L449 619"/>
+      </g>
+    </mask>
+  </defs>
+  <rect width="1672" height="941" fill="white" mask="url(#shore)"/>
+</svg>
