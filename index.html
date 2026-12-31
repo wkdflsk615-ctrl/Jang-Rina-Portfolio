@@ -164,7 +164,7 @@ body[data-id="2"]{--shift:-20vw}
 body[data-id="1"] .hero .art-window{translate:0 0}
 body[data-id="0"] .hero :is(#scene,#storm,#chestCanvas,.scene-effect){object-position:var(--focus) min(0px, 30% + 34px)}
 /* Add 1px visually without changing line breaks or moving the description. */
-.hero #tag{translate:0 -1px;transform-origin:left center;scale:tan(atan2(1em + 1px,1em));font-size:calc(clamp(12px,1vw,17px) - 2px)}
+.hero #tag{transform-origin:left center;scale:tan(atan2(1em + 1px,1em));font-size:calc(clamp(12px,1vw,17px) - 2px)}
 @media(min-width:761px){
  /* One screen-space fade after the photo and motion layers are composited. */
  .art-window,.axe-wind{--left-fade:linear-gradient(to right,transparent,black 19%);--right-fade:linear-gradient(to right,
