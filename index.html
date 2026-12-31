@@ -532,13 +532,14 @@ body[data-id="1"] .work-meta::before{background-position:3cqw 0;background-size:
 .work-meta>div{width:100%}
 .team-badge{display:inline-block;vertical-align:0;transform:scaleY(.95);transform-origin:50% 82%;margin-left:12px;color:var(--tone);font:600 .48em/1 Raj,sans-serif;letter-spacing:.09em;text-indent:0;white-space:nowrap}
 .work-meta h3{font:500 clamp(26px,3vw,40px)/1.2 Cinzel,serif;margin:-2px 0 15px;text-indent:-.04em}
+body[data-id="3"] .work-feature{position:relative;margin-top:102px;--divider-y:-46px}
 #about{position:relative;--divider-y:46px;padding-top:calc(var(--divider-y) + var(--info-gap))}
-.character-profile::before,.character-profile::after,#about::before,#about::after{content:"";position:absolute;top:var(--divider-y);background:var(--tone);pointer-events:none}
-.character-profile::before,#about::before{
+:where(.character-profile,body[data-id="3"] .work-feature)::before,:where(.character-profile,body[data-id="3"] .work-feature)::after,#about::before,#about::after{content:"";position:absolute;top:var(--divider-y);background:var(--tone);pointer-events:none}
+:where(.character-profile,body[data-id="3"] .work-feature)::before,#about::before{
  inset-inline:0;height:1px;opacity:.58;
  mask-image:linear-gradient(90deg,transparent,#000 10%,#000 calc(50% - 18px),transparent calc(50% - 18px) calc(50% + 18px),#000 calc(50% + 18px),#000 90%,transparent)
 }
-.character-profile::after,#about::after{left:50%;width:7px;height:7px;transform:translate(-50%,-50%) rotate(45deg);box-shadow:0 0 10px color-mix(in srgb,var(--tone) 40%,transparent)}
+:where(.character-profile,body[data-id="3"] .work-feature)::after,#about::after{left:50%;width:7px;height:7px;transform:translate(-50%,-50%) rotate(45deg);box-shadow:0 0 10px color-mix(in srgb,var(--tone) 40%,transparent)}
 #about .bio p:first-child{margin-top:0}
 #about .bio{width:100%;max-width:560px;word-break:keep-all;text-wrap:pretty}
 #description,#workText,#about p{font-family:ProjectPretendard,sans-serif;font-weight:400}
