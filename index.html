@@ -28,7 +28,7 @@ header{position:absolute;inset:0 0 auto;z-index:3;height:82px;border-bottom:1px 
 nav{gap:clamp(18px,3vw,48px)}
 nav,.label,footer,.num{font:600 15px Raj,sans-serif;letter-spacing:.15em;text-transform:uppercase}
 .brand{font:700 21px Cinzel,serif;letter-spacing:.08em}
-.brand:before{content:"✦";color:var(--tone);margin-right:12px}
+.brand-star{color:var(--tone);margin-right:12px}
 nav a:hover,footer a:hover,.label,.num{color:var(--tone)}
 .hero{height:clamp(520px,74svh,920px);position:relative;isolation:isolate;overflow:hidden}
 .hero #scene,.hero #storm,.hero #chestCanvas,.hero :is(.scene-effect,.spear-motion,.orc-motion,.empire-motion),.hero:before,.hero:after,.tile img,.tile:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -98,7 +98,7 @@ dialog.has-clips{width:min(1110px,95%)}
 }
 body:has(dialog[open]){overflow:hidden}
 @media(max-width:800px){
-header{height:65px}.brand{font-size:16px}.brand:before{display:none}nav{font-size:12px;gap:12px}
+header{height:65px}.brand{font-size:16px}.brand-star{display:none}nav{font-size:12px;gap:12px}
 .hero{height:72svh;min-height:470px}.hero:before{background:linear-gradient(transparent 42%,var(--base))}
 .copy,.reverse .copy{top:auto;bottom:14%;position:absolute;left:6%;transform:none;text-align:left}
 h1,.reverse h1,body[data-id="3"] h1{font-size:clamp(36px,10vw,66px);margin:10px 0}
@@ -547,6 +547,10 @@ header.wrap{top:clamp(12px,calc(5vh - 15px),44px)}
 .brand-role{font:600 max(10px,.46em)/1 Raj,sans-serif;letter-spacing:.19em;color:var(--tone);text-shadow:0 1px 4px #000}
 header nav{display:flex;width:max-content;align-items:baseline;margin:0;gap:clamp(43.2px,calc(18vw - 93.6px),216px)}
 header nav a{font-size:19px;letter-spacing:.13em;border:0;text-shadow:0 1px 3px #000,0 0 8px #000}
+.brand-star i{display:inline-block;width:0;height:0}
+@media(min-width:801px){
+ header nav,.site-tools{translate:0 var(--star-offset,0px)}
+}
 header nav a>span{display:block;transform:scaleY(.94)}
 @media(min-width:761px){
  .hero{background:radial-gradient(ellipse at 45% 40%,var(--glow),var(--base) 82%)}
@@ -573,7 +577,7 @@ header nav a>span{display:block;transform:scaleY(.94)}
  .hero{--original-width:min(38vw,68vh);--video-width:min(43vw,79vh);--video-left:calc(100% - 24.5vw - var(--original-width)/2)}
 }
 .hero .action{translate:calc(1vw + 2px) 0;top:min(calc(var(--split) + 39px),calc(100% - var(--action-height,180px) - clamp(41px,5svh,56px)))}
-.hero .action .cta{top:0;width:fit-content;max-width:100%;margin-inline:auto;--pad:clamp(12px,1.1vw,22px);padding:11px calc(var(--pad) + 6px);left:6px;text-align:center;line-height:1.2}
+.hero .action .cta{top:0;width:fit-content;max-width:100%;margin-inline:auto;--pad:clamp(12px,1.1vw,22px);padding:11px calc(var(--pad) + 9px);left:9px;text-align:center;line-height:1.2}
 .hero .action .cta strong{font:600 calc(1em - 7px)/calc(1.2em + 8.4px) ProjectPretendard,sans-serif}
 .hero .action .summary{width:100%;text-align:left;text-wrap:pretty;word-break:keep-all}
 @media(max-width:950px){.hero .copy{left:3vw}}
@@ -614,7 +618,7 @@ body[data-id="3"] #title{left:-.042em;text-indent:.028em}
 @media(max-width:620px){.site-tools{position:absolute;right:0;top:-5px}header nav{margin-top:6px}.site-tools svg{width:21px}}
 </style></head>
 <body id="top">
-<header class="wrap"><a class="brand" href="#top"><span class="brand-name"><span class="brand-role">GAMEANIMATOR</span>JANG RINA</span></a><nav><a href="#top"><span>Home</span></a><a href="#work"><span>Work</span></a><a href="#about"><span>About</span></a><a href="#contact"><span>Contact</span></a></nav>
+<header class="wrap"><a class="brand" href="#top"><span class="brand-star" aria-hidden="true">✦<i></i></span><span class="brand-name"><span class="brand-role">GAMEANIMATOR</span>JANG RINA</span></a><nav><a href="#top"><span>Home</span></a><a href="#work"><span>Work</span></a><a href="#about"><span>About</span></a><a href="#contact"><span>Contact</span></a></nav>
 <div class="site-tools">
  <div class="music-control">
  <button id="musicToggle" aria-label="배경음악 켜기" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="on" d="M16 8q4 4 0 8m3-11q7 7 0 14"/><path class="off" d="m16 10 5 5m0-5-5 5"/></svg></button>
@@ -622,6 +626,24 @@ body[data-id="3"] #title{left:-.042em;text-indent:.028em}
  </div>
  <button id="screenToggle" aria-label="전체화면" title="전체화면" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="off" d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/><path class="on" d="M9 4v5H4m16 0h-5V4m0 16v-5h5M4 15h5v5"/></svg></button>
 </div></header>
+<script>
+(()=>{
+ const star=document.querySelector('.brand-star');
+ const ctx=document.createElement('canvas').getContext('2d');
+ function alignHeader(){
+  const box=star.getBoundingClientRect();
+  if(!box.height || !ctx) return;
+  const font=getComputedStyle(star);
+  ctx.font=font.fontWeight+' '+font.fontSize+' '+font.fontFamily;
+  const glyph=ctx.measureText('✦');
+  const center=star.firstElementChild.getBoundingClientRect().top+
+   (glyph.actualBoundingBoxDescent-glyph.actualBoundingBoxAscent)/2;
+  star.closest('header').style.setProperty('--star-offset',(center-box.top-box.height/2)+'px');
+ }
+ new ResizeObserver(alignHeader).observe(star);
+ document.fonts.ready.then(alignHeader);
+})();
+</script>
 <audio id="siteMusic" src="assets/realm-of-valor.m4a" loop preload="auto"></audio>
 <main>
 <section class="hero">
