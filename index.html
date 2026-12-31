@@ -578,6 +578,8 @@ header nav a>span{display:block;transform:scaleY(.94)}
 }
 .hero .action{translate:calc(1vw + 2px) 0;top:min(calc(var(--split) + 39px),calc(100% - var(--action-height,180px) - clamp(41px,5svh,56px)))}
 .hero .action .cta{top:0;width:fit-content;max-width:100%;margin-inline:auto;--pad:clamp(12px,1.1vw,22px);padding:11px calc(var(--pad) + 9px);left:9px;text-align:center;line-height:1.2}
+/* Center the visible circle and final Korean stroke within the frame. */
+@media(min-width:1800px){#open > *{translate:.5px 0}}
 .hero .action .cta strong{font:600 calc(1em - 7px)/calc(1.2em + 8.4px) ProjectPretendard,sans-serif}
 .hero .action .summary{width:100%;text-align:left;text-wrap:pretty;word-break:keep-all}
 @media(max-width:950px){.hero .copy{left:3vw}}
