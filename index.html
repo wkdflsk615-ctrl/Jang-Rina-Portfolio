@@ -364,7 +364,7 @@ body[data-id="3"] .hero .preview{
  position:relative;display:grid;grid-template-columns:16% 56% 28%;margin:32px auto 0;
  border-block:1px solid #a5b4c54d;background:#04090f;color:#e5e8ed
 }
-.character-profile:before{content:'◆';position:absolute;top:-17px;left:25%;width:50%;color:#b4c5d8;font-size:10px;text-align:center;line-height:1px;background:linear-gradient(90deg,transparent,#8297af 43%,transparent 43% 57%,#8297af 57%,transparent)}
+.character-profile{--divider-y:-17px}
 .profile-bio{--accent:#abcfee;padding:26px 0 16px clamp(12px,1.8vw,30px);display:grid;grid-template-columns:minmax(0,1fr);align-content:start;text-align:left;word-break:keep-all}
 .profile-bio .crest{position:static;display:block;width:clamp(40px,4.5vw,64px);height:auto;color:var(--accent)}
 /* Align the visible left edges, accounting for each crest's viewBox padding. */
@@ -523,12 +523,12 @@ body[data-id="1"] .work-meta::before{background-position:3cqw 0;background-size:
 .work-meta>div{width:100%}
 .work-meta h3{font:500 clamp(26px,3vw,40px)/1.2 Cinzel,serif;margin:-2px 0 15px;text-indent:-.04em}
 #about{position:relative;--divider-y:46px}
-#about::before,#about::after{content:"";position:absolute;top:var(--divider-y);background:var(--tone);pointer-events:none}
-#about::before{
+.character-profile::before,.character-profile::after,#about::before,#about::after{content:"";position:absolute;top:var(--divider-y);background:var(--tone);pointer-events:none}
+.character-profile::before,#about::before{
  inset-inline:0;height:1px;opacity:.58;
- mask-image:linear-gradient(90deg,#0004,#000 calc(50% - 18px),transparent calc(50% - 18px) calc(50% + 18px),#000 calc(50% + 18px),#0004)
+ mask-image:linear-gradient(90deg,transparent,#000 10%,#000 calc(50% - 18px),transparent calc(50% - 18px) calc(50% + 18px),#000 calc(50% + 18px),#000 90%,transparent)
 }
-#about::after{left:50%;width:7px;height:7px;transform:translate(-50%,-50%) rotate(45deg);box-shadow:0 0 10px color-mix(in srgb,var(--tone) 40%,transparent)}
+.character-profile::after,#about::after{left:50%;width:7px;height:7px;transform:translate(-50%,-50%) rotate(45deg);box-shadow:0 0 10px color-mix(in srgb,var(--tone) 40%,transparent)}
 @media(max-width:800px){#about{--divider-y:21px}}
 #about .bio{width:100%;max-width:560px;word-break:keep-all;text-wrap:pretty}
 #description,#workText,#about p{font-family:ProjectPretendard,sans-serif;font-weight:400}
