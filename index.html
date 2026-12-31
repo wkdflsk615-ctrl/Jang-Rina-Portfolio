@@ -356,10 +356,18 @@ body[data-id="3"] .hero .preview{
  height:var(--zoom);top:calc(-1 * var(--crop));
  mask-image:linear-gradient(black calc(var(--crop) + 95cqw),transparent calc(var(--crop) + 142cqw));
 }
-.tile:nth-child(1){--zoom:140%;--crop:43cqw;--focus:77.2%}
-.tile:nth-child(2){--zoom:138%;--crop:25cqw;--focus:36%}
-.tile:nth-child(3){--zoom:149%;--crop:15cqw;--focus:70%}
-.tile:nth-child(4){--zoom:112%;--crop:0px;--focus:51%}
+.tile:nth-child(1){--rim:#89ceff;--zoom:140%;--crop:43cqw;--focus:77.2%}
+.tile:nth-child(2){--rim:#ffd16a;--zoom:138%;--crop:25cqw;--focus:36%}
+.tile:nth-child(3){--rim:#a2ee94;--zoom:149%;--crop:15cqw;--focus:70%}
+.tile:nth-child(4){--rim:#f3d4a2;--zoom:112%;--crop:0px;--focus:51%}
+.tile .flag-rim{
+ position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;
+ fill:none;stroke:currentColor;stroke-width:clamp(2px,1.4cqw,4px);color:var(--rim);
+ filter:drop-shadow(0 0 3px currentColor) drop-shadow(0 0 9px currentColor);opacity:0
+}
+@media(hover:hover){.tile:hover .flag-rim{opacity:1}}
+.tile:focus-visible .flag-rim{opacity:1}
+@media(prefers-reduced-motion:no-preference){.tile .flag-rim{transition:opacity .25s}}
 .character-profile:not([hidden]){
  position:relative;display:grid;grid-template-columns:16% 56% 28%;margin:102px auto 0;
  border-block:1px solid #a5b4c54d;background:#04090f;color:#e5e8ed
@@ -1204,6 +1212,7 @@ works.forEach(([name,file,focus],i)=>{
   history.replaceState(null,'','#project-'+(i+1));
   showSelectedWorks();
  };
+ card.insertAdjacentHTML('beforeend','<svg class="flag-rim" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none"><path vector-effect="non-scaling-stroke" d="M0 0H100V86L50 100 0 86Z"/></svg>');
  $('.grid').append(card);
 });
 function addSpearLights(card){
