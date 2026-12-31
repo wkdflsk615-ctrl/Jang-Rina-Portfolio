@@ -522,6 +522,14 @@ body[data-id="1"] .work-meta::before{background-position:3cqw 0;background-size:
 .work-meta{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;padding:8px 0 12px;text-align:left}
 .work-meta>div{width:100%}
 .work-meta h3{font:500 clamp(26px,3vw,40px)/1.2 Cinzel,serif;margin:-2px 0 15px;text-indent:-.04em}
+#about{position:relative;--divider-y:46px}
+#about::before,#about::after{content:"";position:absolute;top:var(--divider-y);background:var(--tone);pointer-events:none}
+#about::before{
+ inset-inline:0;height:1px;opacity:.58;
+ mask-image:linear-gradient(90deg,#0004,#000 calc(50% - 18px),transparent calc(50% - 18px) calc(50% + 18px),#000 calc(50% + 18px),#0004)
+}
+#about::after{left:50%;width:7px;height:7px;transform:translate(-50%,-50%) rotate(45deg);box-shadow:0 0 10px color-mix(in srgb,var(--tone) 40%,transparent)}
+@media(max-width:800px){#about{--divider-y:21px}}
 #about .bio{width:100%;max-width:560px;word-break:keep-all;text-wrap:pretty}
 #description,#workText,#about p{font-family:ProjectPretendard,sans-serif;font-weight:400}
 .work-meta p{padding-right:var(--work-gap);white-space:pre-line;margin:0;font-size:15px;line-height:1.85;color:#ffffffe0}
