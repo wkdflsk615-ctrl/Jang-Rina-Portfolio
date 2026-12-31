@@ -662,7 +662,7 @@ html:fullscreen::-webkit-scrollbar{display:none}
  document.fonts.ready.then(alignHeader);
 })();
 </script>
-<audio id="siteMusic" src="assets/realm-of-valor.m4a" loop preload="auto"></audio>
+<audio id="siteMusic" loop preload="none"></audio>
 <main>
 <section class="hero">
 <div class="art-window"><img id="scene" alt=""><video id="storm" muted playsinline loop poster="assets/sword-background.png" src="assets/sword-locks-separated.mp4"></video><canvas id="chestCanvas" aria-hidden="true"></canvas></div>
@@ -866,7 +866,7 @@ html:fullscreen::-webkit-scrollbar{display:none}
 </div>
 </section>
 <section class="info" id="about"><div><div class="label">ABOUT THE GAME ANIMATOR</div><h2>Jang Rina</h2></div><div class="bio">
-<p>안녕하세요, 게임 애니메이터 장리나입니다.<br>3D 캐릭터의 움직임을 설계하고, 동작의 타이밍과 무게중심을 조절해 액션의 속도감과 타격감을 살립니다.</p>
+<p>안녕하세요, 게임 애니메이터 장리나입니다.<br>3ds Max로 캐릭터의 움직임을 설계하고, 동작의 타이밍과 무게중심을 조절해 액션의 속도감과 타격감을 살립니다.</p>
 <p>QuickMagic의 AI 모션 캡처로 영상 속 움직임을 3D 애니메이션으로 옮기고, 캐릭터의 체형과 성격에 맞게 자세와 동작의 리듬을 다듬을 수 있습니다.</p>
 <p>Unreal Engine과 Marmoset Toolbag을 활용해 게임 환경에서 동작이 어떻게 보이는지 확인하고, 조명과 카메라 구도를 조절해 주요 포즈와 실루엣이 선명하게 드러나도록 연출합니다.</p>
 </div></section>
@@ -1284,7 +1284,8 @@ function setupMotionChoices(i){
 }
 $("#animationView").onclick=openAnimation;
 const music=$('#siteMusic'), musicToggle=$('#musicToggle'), screenToggle=$('#screenToggle');
-let musicEnabled=true;
+let musicEnabled=music.hasAttribute("src");
+musicToggle.closest(".music-control").hidden=!musicEnabled;
 const volumeBar=$('#musicVolume');
 music.volume=volumeBar.valueAsNumber/100;
 volumeBar.oninput=()=>{
