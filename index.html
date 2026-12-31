@@ -611,6 +611,12 @@ body[data-id="3"] #title{left:-.042em;text-indent:.028em}
 .music-control:hover #musicVolume,.music-control:has(:focus-visible) #musicVolume,#musicVolume:active{opacity:1;pointer-events:auto;clip-path:inset(0)}
 @media(min-width:621px) and (max-width:1450px){#musicVolume{width:clamp(62px,calc(10vw - 10px),116px)}}
 @media(max-width:620px){#musicVolume{width:clamp(78px,calc(92vw - 190px),128px)}}
+html:fullscreen{scrollbar-width:none}
+html:fullscreen::-webkit-scrollbar{display:none}
+@media(display-mode:fullscreen){
+ html{scrollbar-width:none}
+ html::-webkit-scrollbar{display:none}
+}
 .site-tools{display:flex;align-self:center;justify-self:end;gap:6px}
 .site-tools button{display:grid;place-items:center;width:40px;height:40px;padding:0;color:white}
 .site-tools button:hover{color:var(--tone)}
